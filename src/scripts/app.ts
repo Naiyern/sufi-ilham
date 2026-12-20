@@ -212,8 +212,12 @@ toTop?.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(
     (entries) =>
-      entries.forEach((e) => {
+      entries.forEach((e, i) => {
         if (e.isIntersecting) {
+          /* Brothers caught in the same frame arrive together: stagger them
+             a hand's breadth apart so a wall of tiles rises like a wave
+             instead of a curtain. Capped so a fast flick never lags. */
+          if (i > 0 && i <= 8) (e.target as HTMLElement).style.setProperty('--d', `${i * 55}ms`);
           e.target.classList.add('in');
           io.unobserve(e.target);
         }
