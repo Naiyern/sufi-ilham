@@ -38,7 +38,7 @@ const heroImg = hero && !hero.img.startsWith('data:') ? coverUrl(hero.img, site.
       ))}
     </div>
 
-    <div class="wrap s-hero-in">
+    <div class="wrap s-hero-in" data-parallax="0.04">
       <p class="crumb"><a href={`${base}/`}>Home</a> · <a href={`${base}/#series`}>Series</a></p>
       <span class="label mark">{list.length === 1 ? 'Series · Book 1 available' : `${list.length}-Book Series`}</span>
       <h1>{s.name}</h1>

@@ -12,6 +12,7 @@ import { initCurtain } from './transition';
 import { initFlow } from './flow';
 import { initSeam, initPortraitLook } from './author';
 import { initWelcome } from './welcome';
+import { initLive } from './live';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T | null;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) =>
@@ -561,6 +562,7 @@ const initCharCounts = () => {
   });
 };
 initCharCounts();
+initLive();
 
 /* ---------- the cut between pages ----------
    Registered last on purpose: a click that opens the dialog or the palette is
