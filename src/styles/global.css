@@ -5568,3 +5568,252 @@ html:has(body.welcome-open) { background: #12100d; scrollbar-color: #8a7346 #121
 @media print {
   .welcome { display: none !important; }
 }
+
+/* =========================================================
+   FUTURELIGHT PASS — aurora over paper (2026-12-20)
+   The owner-directed evolution of the editorial system: the
+   printed archive stays, but its dark stages are lit like a
+   night sky and the chrome is machined to a finer tolerance —
+   gradient hairlines instead of flat rules, honest glass on
+   the masthead and floating panels, numerals with a metallic
+   fall, and reveals that focus like a lens. Every wash is
+   mixed from the existing accent tokens (--mark, --mark-2,
+   --stage-*), so the palette never drifts. Motion stays
+   behind prefers-reduced-motion: no-preference, glass backs
+   off under reduced transparency, and gradient text falls
+   back to solid ink under forced colours.
+   ========================================================= */
+
+/* ---- 1. the masthead: a machined hairline under glass ---- */
+.mast::before {
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+.mast.stuck {
+  border-bottom-color: transparent;
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mark) 72%, transparent) 28%, color-mix(in srgb, var(--mark-2) 72%, transparent) 72%, transparent);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 14px 44px -22px rgba(18, 14, 9, .28);
+}
+.mast nav a {
+  background-image: linear-gradient(90deg, var(--mark), var(--mark-2));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--dur-3) var(--ease-out), color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+}
+.mast nav a:hover { background-size: 100% 1px; border-bottom-color: transparent; }
+
+/* ---- 2. buttons: light travels across the slab ---- */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 250, 235, .20) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform .75s var(--ease);
+  pointer-events: none;
+}
+.btn:hover::before { transform: translateX(130%); }
+.btn > * { position: relative; z-index: 1; }
+.btn:hover { box-shadow: 0 12px 28px -14px rgba(18, 14, 9, .5); }
+.btn:active { transform: translateY(1px) scale(.985); }
+@media (hover: none), (pointer: coarse) {
+  .btn::before { display: none; }
+  .btn:hover { box-shadow: none; }
+}
+
+/* ---- 3. the hero: aurora over ink, a lit frame, glass note ---- */
+.editorial-hero.cover {
+  background:
+    radial-gradient(85% 65% at 88% -12%, rgba(228, 112, 79, .17), transparent 55%),
+    radial-gradient(65% 55% at -8% 108%, rgba(217, 180, 94, .13), transparent 55%),
+    radial-gradient(50% 42% at 42% 112%, rgba(129, 153, 184, .10), transparent 60%),
+    var(--bg);
+}
+.hero-image-wrap {
+  box-shadow:
+    0 34px 90px -28px rgba(0, 0, 0, .65),
+    0 0 0 1px rgba(243, 238, 229, .14),
+    0 0 110px -34px rgba(217, 180, 94, .45);
+}
+.hero-note {
+  background:
+    linear-gradient(rgba(240, 227, 200, .88), rgba(240, 227, 200, .88)) padding-box,
+    linear-gradient(135deg, rgba(217, 180, 94, .75), rgba(243, 238, 229, .28) 45%, rgba(228, 112, 79, .6)) border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow: 0 26px 60px -20px rgba(0, 0, 0, .55), 0 0 70px -26px rgba(217, 180, 94, .55);
+  transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
+}
+.hero-note:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 34px 70px -20px rgba(0, 0, 0, .6), 0 0 90px -24px rgba(217, 180, 94, .65);
+}
+/* metallic numerals: the figures read as cast type, not printed ink */
+@supports (-webkit-background-clip: text) {
+  .hero-stat strong {
+    background: linear-gradient(180deg, #f8eed6 0%, #eccf92 52%, #bd9251 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+/* ---- 4. the cosmos overture: nebula weather and one comet ---- */
+.cosmos {
+  background:
+    radial-gradient(58% 40% at 16% 20%, rgba(141, 107, 214, .15), transparent 62%),
+    radial-gradient(52% 38% at 84% 28%, rgba(180, 90, 64, .13), transparent 62%),
+    radial-gradient(125% 72% at 50% -18%, rgba(48, 37, 24, .92) 0%, rgba(28, 23, 16, .55) 46%, transparent 100%),
+    linear-gradient(180deg, var(--stage-ink) 0%, #1e1912 24%, #14110c 62%, #0f0d09 100%);
+}
+.cosmos-line-b { text-shadow: 0 0 38px rgba(255, 214, 150, .20); }
+@media (prefers-reduced-motion: no-preference) {
+  .cosmos-sky::after {
+    content: '';
+    position: absolute;
+    top: 16%;
+    left: -12%;
+    width: 190px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 240, 200, .95));
+    filter: blur(.5px);
+    opacity: 0;
+    pointer-events: none;
+    animation: futurelight-comet 12s linear infinite;
+  }
+}
+@keyframes futurelight-comet {
+  0%, 70% { transform: translate3d(0, 0, 0) rotate(14deg); opacity: 0; }
+  73% { opacity: .95; }
+  86% { transform: translate3d(52vw, 14vh, 0) rotate(14deg); opacity: 0; }
+  100% { transform: translate3d(52vw, 14vh, 0) rotate(14deg); opacity: 0; }
+}
+@supports (-webkit-background-clip: text) {
+  .cosmos-figures dd {
+    background: linear-gradient(180deg, #fbf2df 0%, #eed9a8 55%, #c39a52 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ---- 5. series worlds: deeper accent weather, warmer fan shadows ---- */
+.series-spread::before {
+  background:
+    radial-gradient(ellipse 58% 44% at 88% 6%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 62%),
+    radial-gradient(ellipse at 16% 50%, color-mix(in srgb, var(--accent) 27%, transparent), transparent 54%),
+    linear-gradient(120deg, rgba(255, 255, 255, .03), transparent 46%);
+}
+.series-spread .spread-fan img:hover {
+  box-shadow: 0 36px 74px -16px color-mix(in srgb, var(--accent) 55%, transparent), 0 28px 62px rgba(0, 0, 0, .42);
+}
+
+/* ---- 6. catalogue tiles: an accent-tinted lift ---- */
+@media (hover: hover) and (pointer: fine) {
+  .book-tile:hover {
+    box-shadow: 0 24px 48px -20px rgba(42, 30, 20, .30), 0 0 0 1px color-mix(in srgb, var(--accent, var(--mark)) 38%, transparent);
+  }
+}
+.book-tile:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 72%, transparent), 0 20px 44px -20px rgba(42, 30, 20, .28);
+}
+
+/* ---- 7. reveals that focus like a lens ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal:not(.book-tile) {
+    filter: blur(4px);
+    transition: opacity .45s var(--ease), transform .45s var(--ease), filter .6s var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+  .js .reveal:not(.book-tile).in { filter: none; }
+}
+
+/* ---- 8. forms: the field lights its own edge ---- */
+.sub-form input,
+form.form input,
+form.form textarea,
+form.form select {
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+}
+.sub-form input:focus,
+form.form input:focus,
+form.form textarea:focus,
+form.form select:focus {
+  border-color: color-mix(in srgb, var(--mark) 68%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark) 20%, transparent), 0 12px 30px -14px rgba(42, 30, 20, .22);
+}
+
+/* ---- 9. floating panels: gradient-bounded glass ---- */
+.modal-in {
+  border: 1px solid transparent;
+  border-image: linear-gradient(135deg, color-mix(in srgb, var(--mark-2) 65%, transparent), var(--fg) 34%, color-mix(in srgb, var(--mark) 55%, transparent)) 1;
+  box-shadow: 0 44px 120px -28px rgba(10, 8, 5, .55), 0 0 90px -34px color-mix(in srgb, var(--mark) 40%, transparent);
+}
+.buy-bar {
+  background-color: rgba(25, 23, 19, .86);
+  background-image: linear-gradient(90deg, transparent, rgba(217, 180, 94, .65), rgba(228, 112, 79, .65), transparent);
+  background-size: 100% 1px;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  border-top-color: transparent;
+  backdrop-filter: blur(16px) saturate(1.45);
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+}
+
+/* ---- 10. the colophon: a rule of light under the name ---- */
+.colophon-wordmark {
+  background-image: linear-gradient(90deg, var(--mark), var(--mark-2));
+  background-size: 0% 2px;
+  background-position: 0 97%;
+  background-repeat: no-repeat;
+  padding-bottom: .08em;
+  transition: background-size var(--dur-4) var(--ease-out);
+}
+.colophon-wordmark:hover { background-size: 100% 2px; }
+
+/* ---- 11. machined details: balanced headings, a quiet scrollbar ---- */
+h2 { text-wrap: balance; }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-3) 55%, transparent) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-3) 45%, transparent);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--mark) 72%, transparent); }
+
+/* ---- 12. the brakes: motion, transparency and forced colours ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-sky::after { animation: none !important; }
+  .btn::before { display: none; }
+  .colophon-wordmark { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hero-note { background: #ecdfc4; border-color: rgba(42, 30, 20, .18); }
+  .buy-bar { background-color: #191713; }
+  .mast::before { background: var(--bg); }
+  .hero-stat strong, .cosmos-figures dd {
+    background: none;
+    color: inherit;
+    -webkit-text-fill-color: inherit;
+  }
+}
+@media (forced-colors: active) {
+  .hero-stat strong, .cosmos-figures dd {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+  .hero-note { border: 1px solid CanvasText; }
+  .mast.stuck { background-image: none; border-bottom: 1px solid CanvasText; }
+}
