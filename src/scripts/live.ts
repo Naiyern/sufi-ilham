@@ -66,26 +66,47 @@ const initMagnetic = () => {
   });
 };
 
-/* ---------- depth while scrolling: layers drift at their own speed ---------- */
+/* ---------- depth while scrolling: layers drift at their own speed,
+   surge a breath with scroll velocity, and settle when you stop ---------- */
 const initParallax = () => {
   const layers = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
-  if (!layers.length) return;
+  const readout = document.querySelector<HTMLElement>('[data-scroll-readout]');
+  if (!layers.length && !readout) return;
   let frame = 0;
+  let lastY = window.scrollY;
+  let vel = 0;
+  let lastPct = '';
   const run = () => {
     frame = 0;
+    const y = window.scrollY;
+    vel += (y - lastY - vel) * 0.18;
+    lastY = y;
+    const surge = Math.max(-26, Math.min(26, vel * 0.9));
     if (calmMotion()) {
       layers.forEach((el) => el.style.removeProperty('transform'));
-      return;
+    } else {
+      const mid = window.innerHeight / 2;
+      layers.forEach((el) => {
+        const speed = parseFloat(el.dataset.parallax || '0');
+        if (!speed) return;
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -240 || r.top > window.innerHeight + 240) return;
+        const delta = (r.top + r.height / 2 - mid) * speed + surge * speed * 1.6;
+        el.style.transform = `translate3d(0, ${delta.toFixed(1)}px, 0)`;
+      });
     }
-    const mid = window.innerHeight / 2;
-    layers.forEach((el) => {
-      const speed = parseFloat(el.dataset.parallax || '0');
-      if (!speed) return;
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -240 || r.top > window.innerHeight + 240) return;
-      const delta = (r.top + r.height / 2 - mid) * speed;
-      el.style.transform = `translate3d(0, ${delta.toFixed(1)}px, 0)`;
-    });
+    if (readout) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0;
+      const label = `${String(pct).padStart(3, '0')}%`;
+      if (label !== lastPct) {
+        lastPct = label;
+        readout.textContent = label;
+      }
+    }
+    vel *= 0.82;
+    /* Keep breathing until the surge has ebbed, then stop completely. */
+    if (Math.abs(vel) > 0.35) frame = requestAnimationFrame(run);
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(run);
@@ -93,6 +114,17 @@ const initParallax = () => {
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   run();
+};
+
+/* ---------- the colophon reports the visitor's own store ---------- */
+const MARKET_LABELS: Record<string, string> = {
+  us: 'Amazon.com', uk: 'Amazon.co.uk', in: 'Amazon.in', ca: 'Amazon.ca', au: 'Amazon.com.au',
+};
+const initStoreReadout = () => {
+  const el = document.querySelector<HTMLElement>('[data-store-readout]');
+  if (!el) return;
+  const label = MARKET_LABELS[document.documentElement.dataset.market || ''];
+  el.textContent = label ? `Your store · ${label}` : 'Five Amazon stores';
 };
 
 /* ---------- one soft light trailing the pointer, with inertia ---------- */
@@ -151,4 +183,5 @@ export function initLive(): void {
   initMagnetic();
   initParallax();
   initCursorGlow();
+  initStoreReadout();
 }
