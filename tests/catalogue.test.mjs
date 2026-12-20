@@ -69,18 +69,18 @@ function close(dom) {
   dom.window.close();
 }
 
-test('starts with all 37 catalogue entries and a contextual live count', () => {
+test('starts with all 40 catalogue entries and a contextual live count', () => {
   const dom = setupCatalogue();
   const { document } = dom.window;
   const tiles = [...document.querySelectorAll('#bookGrid .book-tile')];
   const forthcoming = tiles.filter((tile) => tile.dataset.comingSoon === 'true');
 
-  assert.equal(tiles.length, 37);
-  assert.equal(tiles.length - forthcoming.length, 33);
+  assert.equal(tiles.length, 40);
+  assert.equal(tiles.length - forthcoming.length, 36);
   assert.equal(forthcoming.length, 4);
-  assert.equal(new Set(tiles.map((tile) => tile.dataset.order)).size, 37);
-  assert.deepEqual(visibleSlugs(document).length, 37);
-  assert.equal(document.querySelector('#fcount').textContent, 'Showing 37 of 37 titles');
+  assert.equal(new Set(tiles.map((tile) => tile.dataset.order)).size, 40);
+  assert.deepEqual(visibleSlugs(document).length, 40);
+  assert.equal(document.querySelector('#fcount').textContent, 'Showing 40 of 40 titles');
   assert.equal(document.querySelector('#catalogReset').hidden, true);
   assert.equal(document.querySelector('#bookEmpty').hidden, true);
   close(dom);
@@ -92,7 +92,7 @@ test('searches summaries with case-insensitive AND terms and combines with langu
 
   setSearch(dom, 'FLOWER nahrabad');
   assert.deepEqual(visibleSlugs(document), ['the-river-s-portion']);
-  assert.equal(document.querySelector('#fcount').textContent, 'Showing 1 of 37 titles');
+  assert.equal(document.querySelector('#fcount').textContent, 'Showing 1 of 40 titles');
 
   setSearch(dom, '');
   setSearch(dom, 'Hindi');
@@ -115,7 +115,7 @@ test('combines genre, series, and search; the top reset restores every control',
   assert.equal(document.querySelector('#catalogReset').hidden, false);
   document.querySelector('#catalogReset').click();
 
-  assert.equal(visibleSlugs(document).length, 37);
+  assert.equal(visibleSlugs(document).length, 40);
   assert.equal(document.querySelector('#bookSearch').value, '');
   assert.equal(document.querySelector('#seriesFilter').value, 'all');
   assert.equal(document.querySelector('#bookSort').value, 'newest');
@@ -162,14 +162,14 @@ test('no-results state gives a working reset path and returns focus to search', 
 
   setSearch(dom, 'nothing-matches-this-query');
   assert.deepEqual(visibleSlugs(document), []);
-  assert.equal(document.querySelector('#fcount').textContent, 'Showing 0 of 37 titles');
+  assert.equal(document.querySelector('#fcount').textContent, 'Showing 0 of 40 titles');
   assert.equal(document.querySelector('#bookEmpty').hidden, false);
   assert.equal(document.querySelector('#catalogReset').hidden, false);
 
   document.querySelector('.catalog-empty .js-catalog-reset').click();
-  assert.equal(visibleSlugs(document).length, 37);
+  assert.equal(visibleSlugs(document).length, 40);
   assert.equal(document.querySelector('#bookEmpty').hidden, true);
-  assert.equal(document.querySelector('#fcount').textContent, 'Showing 37 of 37 titles');
+  assert.equal(document.querySelector('#fcount').textContent, 'Showing 40 of 40 titles');
   assert.equal(document.activeElement, document.querySelector('#bookSearch'));
   close(dom);
 });
@@ -247,29 +247,34 @@ test('does nothing on pages without a catalogue', () => {
 
 test('new release is searchable and links to its verified book page', () => {
   const [latest] = JSON.parse(readFileSync(join(projectRoot, 'src/data/books.json'), 'utf8'));
-  assert.equal(latest.slug, 'more-than-a-symbol');
+  assert.equal(latest.slug, 'moons-legacy');
   const dom = setupCatalogue();
-  setSearch(dom, 'More Than a Symbol');
-  assert.deepEqual(visibleSlugs(dom.window.document), ['more-than-a-symbol']);
+  setSearch(dom, 'Moon\'s Legacy');
+  assert.deepEqual(visibleSlugs(dom.window.document), ['moons-legacy']);
 
-  const page = readFileSync(join(projectRoot, 'dist/books/more-than-a-symbol/index.html'), 'utf8');
-  assert.match(page, /B0HQK4836L/);
-  assert.ok(page.includes('https://www.amazon.com/dp/B0HQJTBZCZ'));
-  assert.match(page, /5 Nov 2026/);
-  assert.match(page, /503 Pages/);
-  assert.match(page, /Paperback: 386 pages/);
+  const page = readFileSync(join(projectRoot, 'dist/books/moons-legacy/index.html'), 'utf8');
+  assert.match(page, /B0HSQPMP74/);
+  assert.ok(page.includes('https://www.amazon.com/dp/B0HSQPMP74'));
+  assert.match(page, /17 Dec 2026/);
+  assert.match(page, /76 Pages/);
+  assert.match(page, /Raven Ridge Pack/);
   assert.match(page, /Kindle Unlimited/);
-  assert.match(page, /Content note:/);
-  assert.ok(page.includes('cover-more-than-a-symbol.jpg'));
+  assert.match(page, /fated mates/);
+  assert.ok(page.includes('81etZiIOLfL'));
+  const symbolPage = readFileSync(join(projectRoot, 'dist/books/more-than-a-symbol/index.html'), 'utf8');
+  assert.match(symbolPage, /503 Pages/);
+  assert.match(symbolPage, /Paperback: 386 pages/);
+  assert.match(symbolPage, /Content note:/);
   assert.ok(statSync(join(projectRoot, 'public/images/cover-more-than-a-symbol.jpg')).size < 250_000);
+  assert.ok(readFileSync(join(projectRoot, 'dist/series/raven-ridge/index.html'), 'utf8').includes('Shadow of the Rogue'));
 
   const home = new JSDOM(builtHtml).window.document;
-  assert.match(home.querySelector('.hero-note').textContent, /5 Nov 2026/);
-  assert.ok(home.querySelector('#new [data-slug="more-than-a-symbol"]'));
-  assert.match(readFileSync(join(projectRoot, 'dist/rss.xml'), 'utf8'), /More Than a Symbol/);
-  assert.ok(readFileSync(join(projectRoot, 'dist/sitemap-0.xml'), 'utf8').includes('/books/more-than-a-symbol/'));
+  assert.match(home.querySelector('.hero-note').textContent, /17 Dec 2026/);
+  assert.ok(home.querySelector('#new [data-slug="moons-legacy"]'));
+  assert.match(readFileSync(join(projectRoot, 'dist/rss.xml'), 'utf8'), /Moon&apos;s Legacy/);
+  assert.ok(readFileSync(join(projectRoot, 'dist/sitemap-0.xml'), 'utf8').includes('/books/moons-legacy/'));
   const manifest = JSON.parse(readFileSync(join(projectRoot, 'dist/site.webmanifest'), 'utf8'));
-  assert.match(manifest.description, /author of 33 books/);
+  assert.match(manifest.description, /author of 36 books/);
   close(dom);
 });
 
@@ -327,7 +332,7 @@ test('all series structured data tracks the current catalogue', () => {
   const home = new JSDOM(builtHtml);
   const data = [...home.window.document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent));
   const series = data.filter((item) => item['@type'] === 'BookSeries');
-  assert.equal(series.length, 5);
+  assert.equal(series.length, 6);
   const nine = series.find((item) => item.name === 'The Nine Hours');
   assert.equal(nine.numberOfItems, 1);
   assert.match(nine.hasPart[0].url, /the-ninth-bell/);
@@ -366,6 +371,9 @@ test('Amazon-synchronised titles use current covers in data, store and pages', (
     'belief-unveiled': '71IwRC4gZaL._SL500_.jpg',
     'the-infinite-classroom': '81H0fUd2+XL._SL500_.jpg',
     'the-sea-tithe': '715cmN5IGLL._SL500_.jpg',
+    'claimed-by-the-alpha': '81JcpvrUncL._SL500_.jpg',
+    'shadow-of-the-rogue': '81gOQ5nKTSL._SL500_.jpg',
+    'moons-legacy': '81etZiIOLfL._SL500_.jpg',
     'the-map-of-tomorrow': '81WKUmhRIaL._SL500_.jpg',
     'the-tide-of-unmade-days': '91yF6667P6L._SL500_.jpg',
     'the-compass-of-the-dead': '71JDIuw4fJL._SL500_.jpg',
@@ -380,6 +388,7 @@ test('Amazon-synchronised titles use current covers in data, store and pages', (
   for (const [route, slugs] of Object.entries({
     song: ['the-eden-of-sunspire', 'the-citadel-of-sapphire-seas', 'the-chariot-of-peace'],
     tithe: ['the-sea-tithe'],
+    'raven-ridge': ['claimed-by-the-alpha', 'shadow-of-the-rogue', 'moons-legacy'],
     carto: ['the-map-of-tomorrow', 'the-tide-of-unmade-days', 'the-compass-of-the-dead'],
   })) {
     const seriesPage = readFileSync(join(projectRoot, 'dist/series', route, 'index.html'), 'utf8');
@@ -392,6 +401,9 @@ test('Amazon-verified metadata and direct paperback links stay synchronized', ()
   const bySlug = Object.fromEntries(books.map((book) => [book.slug, book]));
   const metadata = {
     'more-than-a-symbol': { pages: 503, published: '2026-11-05' },
+    'claimed-by-the-alpha': { pages: 72, published: '2026-11-22' },
+    'shadow-of-the-rogue': { pages: 71, published: '2026-12-10' },
+    'moons-legacy': { pages: 76, published: '2026-12-17' },
     'nasruddin-ki-tedhi-tarazu': { pages: 574 },
     'the-wall-was-a-gesture': { published: '2026-08-09' },
     'the-map-is-finished': { published: '2026-08-09' },
@@ -465,7 +477,7 @@ test('every catalogue cover is a physical 3D book with an accessible front', () 
   const dom = new JSDOM(builtHtml);
   const { document } = dom.window;
   const books = [...document.querySelectorAll('#bookGrid .book-tile [data-book3d]')];
-  assert.equal(books.length, 37, 'each tile should carry one book object');
+  assert.equal(books.length, 40, 'each tile should carry one book object');
   for (const book of books) {
     const front = book.querySelector('.b3d-front');
     assert.ok(front, 'missing front board');
@@ -580,7 +592,7 @@ test('premium detail: tokens, text rendering, scroll state and system preference
   assert.match(print[0], /\.mast, #toTop, \.cmdk, \.modal, \.colophon/);
   assert.match(print[0], /\.book-hero, \.colophon, \.editorial-hero \{ background: #fff !important/);
 
-  // the 37-tile catalogue skips off-screen painting without shifting layout
+  // the 40-tile catalogue skips off-screen painting without shifting layout
   assert.match(stylesheet, /\.book-tile \{[^}]*content-visibility: auto[^}]*contain-intrinsic-size: auto 240px/s);
 });
 
@@ -1530,8 +1542,8 @@ test('the overture puts the archive at the scale of a sky', () => {
     printedPages.toLocaleString('en-GB'),
     String(new Set(catalogue.map((book) => book.series).filter(Boolean)).size),
   ]);
-  assert.equal(figures[0], '37');
-  assert.equal(figures[1], '7,279');
+  assert.equal(figures[0], '40');
+  assert.equal(figures[1], '7,498');
   assert.match(cosmos.querySelector('.cosmos-caption').textContent, /2024–2026/);
 
   // and the sky is a sky: horizon, drift, breath — all removable
@@ -1792,7 +1804,7 @@ test('the shelf scrolls sideways and never cuts a book, nor paints one over its 
 
 test('a reveal cue cannot hide something taller than the screen', async () => {
   const source = readFileSync(join(projectRoot, 'src/scripts/app.ts'), 'utf8');
-  // 12% of the 37-tile catalogue can never be on a phone screen at once
+  // 12% of the 40-tile catalogue can never be on a phone screen at once
   assert.match(source, /\{ threshold: 0, rootMargin: '0px 0px -8% 0px' \}/);
   assert.ok(!/threshold: 0\.12/.test(source), 'no reveal may be keyed to a fraction of its own height');
 });

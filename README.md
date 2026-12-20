@@ -1,8 +1,8 @@
 # Sufi Ilham — Official Author Website
 
 An original, cinematic multi-page website for **Sufi Ilham** (pen name of MD Naiyer Alam).
-The live catalogue in `src/data/books.json` contains **37 entries** — **33 published titles**
-(32 with Amazon store links and one free Urdu novella to read online) plus **four forthcoming
+The live catalogue in `src/data/books.json` contains **40 entries** — **36 published titles**
+(35 with Amazon store links and one free Urdu novella to read online) plus **four forthcoming
 titles**. (Counts are derived from `books.json` by the test suite; keep them in step when a
 title is added.) The
 catalogue spans non-fiction, literary fiction, romance, fantasy, thrillers, and Urdu- and
@@ -189,6 +189,23 @@ series route is `/series/maple/`, with individual book-detail pages and a readin
 
 Amazon series page: <https://www.amazon.com/dp/B0H7Q6GQPV>
 
+## The Raven Ridge Pack
+
+A complete paranormal shifter-romance trilogy set in Silver Creek, Colorado. Photographer
+Lila Vance comes to town hunting a mystery wolf and finds her fated mate — Alpha Kaelan
+Blackwood — a pack rebuilding after tragedy, and an old prophecy about the moon-born.
+Books 1 and 3 are included in Kindle Unlimited; Book 2 is sold separately. The dedicated
+series route is `/series/raven-ridge/`, with a reading order and individual book-detail
+pages.
+
+| # | Title | ASIN | Pages | Published |
+|---|---|---|---|---|
+| 1 | Claimed by the Alpha: A Fated Mates Paranormal Shifter Romance | B0HSLD5WR7 | 72 | 22 Nov 2026 |
+| 2 | Shadow of the Rogue: A Raven Ridge Pack Shifter Romance | B0HSLN7N9P | 71 | 10 Dec 2026 |
+| 3 | Moon's Legacy: A Paranormal Shifter Romance — The Finale | B0HSQPMP74 | 76 | 17 Dec 2026 |
+
+Amazon series page: <https://www.amazon.com/dp/B0HSLGDLJ8>
+
 ## The Tithe Crown
 
 A complete dark gothic romantasy trilogy. The Crown cuts magic from any soul that will not
@@ -256,8 +273,8 @@ Amazon series page: <https://www.amazon.com/dp/B0HHWGYSPL>
 A standalone psychological thriller. Cassie Adler is paid to live ninety days in a Brooklyn
 Heights brownstone and notice everything — then the house starts keeping a schedule of its own.
 Available on Kindle and in paperback, with Kindle Unlimited. It shares its publication day with
-*The Spare Key Summer* (21 Sept 2026); the catalogue’s latest entries are Darya and the Hindi
-Nasruddin title, published 29 Sept 2026.
+*The Spare Key Summer* (21 Sept 2026); the catalogue’s newest books are the Raven Ridge Pack trilogy (November–December 2026),
+ending with *Moon’s Legacy* on 17 December 2026.
 
 | Title | Kindle ASIN | Paperback ASIN | Pages | Published |
 |---|---|---|---|---|
@@ -273,10 +290,10 @@ listed in the searchable catalogue alongside the other recently published books.
 |---|---|---|---|---|
 | The Spare Key Summer | B0HKHL8D6Q | B0HKKCX4H9 | 234 | 21 Sept 2026 |
 
-## Published catalogue: 33 titles
+## Published catalogue: 36 titles
 
-The catalogue currently contains **32 Amazon-linked titles and one free online Urdu novella**
-(33 published in total; four forthcoming Cartographers titles make 37 entries).
+The catalogue currently contains **35 Amazon-linked titles and one free online Urdu novella**
+(36 published in total; four forthcoming Cartographers titles make 40 entries).
 Page counts and edition details below follow `src/data/books.json`; the full live record is the
 source of truth when a retail listing changes.
 
@@ -313,8 +330,11 @@ source of truth when a retail listing changes.
 31. **The Caregiving Launch Plan: Your First 90 Days** — 224 pp · caregiving guide
 32. **The Ninth Bell** — 303 pp · The Nine Hours #1
 33. **More Than a Symbol** — 503 pp (Kindle) / 386 pp (paperback) · society, belief and freedom
+34. **Claimed by the Alpha** — 72 pp · Raven Ridge Pack #1 (Kindle Unlimited)
+35. **Shadow of the Rogue** — 71 pp · Raven Ridge Pack #2
+36. **Moon's Legacy** — 76 pp · Raven Ridge Pack #3, the finale (Kindle Unlimited)
 
-### Forthcoming (not included in the 33 published titles)
+### Forthcoming (not included in the 36 published titles)
 
 - *The Library of Drowned Days*
 - *The Seven Unwritten Days*

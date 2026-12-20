@@ -42,7 +42,7 @@ test('embedded JSON cannot break out of its script block', () => {
 /* ------------------------------------------------------- schema rules */
 
 test('the real catalogue passes schema validation', () => {
-  assert.doesNotThrow(() => validateCatalogue(books, ['maple', 'tithe', 'carto', 'song', 'nine-hours']));
+  assert.doesNotThrow(() => validateCatalogue(books, ['maple', 'tithe', 'carto', 'song', 'nine-hours', 'raven-ridge']));
   for (const book of books) assert.ok(GENRES.includes(book.genre), `${book.slug} genre ${book.genre}`);
 });
 
@@ -52,7 +52,7 @@ test('validation names a typo instead of publishing it silently', () => {
   broken[1].slug = broken[0].slug;
   broken[2].series = 'unknown-series';
   assert.throws(
-    () => validateCatalogue(broken, ['maple', 'tithe', 'carto', 'song', 'nine-hours']),
+    () => validateCatalogue(broken, ['maple', 'tithe', 'carto', 'song', 'nine-hours', 'raven-ridge']),
     /unknown genre "philosphy"|duplicate slug|unknown series "unknown-series"/,
   );
 });
