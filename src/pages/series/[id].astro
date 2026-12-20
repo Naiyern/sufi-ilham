@@ -51,6 +51,10 @@ const heroImg = hero && !hero.img.startsWith('data:') ? coverUrl(hero.img, site.
         <div><b>{pages.toLocaleString()}</b><span>Pages</span></div>
         <div><b>{out.filter((b) => b.ku).length}</b><span>On Kindle Unlimited</span></div>
       </div>
+      <p class="s-progress" role="img" aria-label={`${out.length} of ${list.length} books available now`}>
+        <span>{out.length} of {list.length} books available now</span>
+        <i aria-hidden="true"><b style={`--p:${list.length ? Math.round((out.length / list.length) * 100) : 0}%`}></b></i>
+      </p>
 
       <div class="cover-cta">
         {hero?.us && <a class="btn solid" href={hero.us} target="_blank" rel="noopener">Start with Book 1 →</a>}
@@ -73,6 +77,7 @@ const heroImg = hero && !hero.img.startsWith('data:') ? coverUrl(hero.img, site.
           <li class={b.comingSoon ? 'soon-step' : ''}>
             <span class="s-num">{b.order}</span>
             <div class="s-step">
+              <a class="s-step-cover" href={`${base}/books/${b.slug}/`} tabindex="-1" aria-hidden="true"><img src={coverUrl(b.img, base)} alt="" width="54" height="81" loading="lazy" decoding="async" /></a>
               <a href={`${base}/books/${b.slug}/`}><h3>{b.title}</h3></a>
               <p>{b.blurb}</p>
               <div class="s-meta">

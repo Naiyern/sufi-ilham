@@ -503,6 +503,65 @@ if (bp) {
   onBp();
 }
 
+/* ---------- ZENITH: passive furniture on every page ---------- */
+/* Section spy: the masthead quietly marks the chapter on screen. Purely
+   decorative — it never moves focus and never claims aria-current. */
+const initNavSpy = () => {
+  if (!('IntersectionObserver' in window)) return;
+  const links = $$<HTMLAnchorElement>('.mast nav a[href*="#"]');
+  if (!links.length) return;
+  const byId = new Map<string, HTMLAnchorElement>();
+  links.forEach((a) => {
+    const id = a.hash.slice(1);
+    if (id) byId.set(id, a);
+  });
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const link = byId.get(e.target.id);
+      if (!link) return;
+      links.forEach((l) => l.classList.remove('is-current'));
+      link.classList.add('is-current');
+    });
+  }, { rootMargin: '-38% 0px -55% 0px', threshold: 0 });
+  for (const id of byId.keys()) {
+    const target = document.getElementById(id);
+    if (target) spy.observe(target);
+  }
+};
+initNavSpy();
+
+/* The author's local time in the colophon — Talwara, Punjab keeps IST. */
+const initAuthorTime = () => {
+  const el = $('[data-author-time]');
+  if (!el) return;
+  const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+  const tick = () => {
+    const time = fmt.format(new Date()).replace(/\s+/g, ' ').trim();
+    el.textContent = `Talwara, Punjab · ${time} IST · the author's time`;
+  };
+  tick();
+  setInterval(tick, 30000);
+};
+initAuthorTime();
+
+/* Character counts for the message fields (600 cap matches maxlength). */
+const initCharCounts = () => {
+  $$<HTMLElement>('[data-charcount]').forEach((wrap) => {
+    const id = wrap.dataset.charcount;
+    const field = id ? document.getElementById(id) as HTMLTextAreaElement | null : null;
+    const num = wrap.querySelector('[data-charcount-n]');
+    if (!field || !num) return;
+    const update = () => {
+      num.textContent = String(field.value.length);
+      wrap.classList.toggle('near', field.value.length >= 540);
+    };
+    field.addEventListener('input', update);
+    update();
+  });
+};
+initCharCounts();
+
 /* ---------- the cut between pages ----------
    Registered last on purpose: a click that opens the dialog or the palette is
    already handled by then, and those must never raise the curtain. */

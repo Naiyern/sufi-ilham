@@ -24,9 +24,9 @@ const years = [...new Set(published
   .sort();
 
 const figures = [
-  { value: books.length, label: 'Titles in the archive' },
-  { value: pageCount.toLocaleString('en-GB'), label: 'Pages in print' },
-  { value: series.length, label: 'Series in motion' },
+  { value: books.length, count: books.length, label: 'Titles in the archive' },
+  { value: pageCount.toLocaleString('en-GB'), count: pageCount, label: 'Pages in print' },
+  { value: series.length, count: series.length, label: 'Series in motion' },
 ];
 ---
 
@@ -39,6 +39,8 @@ const figures = [
       />
     ))}
   </div>
+  <span class="cosmos-shoot shoot-a" aria-hidden="true"></span>
+  <span class="cosmos-shoot shoot-b" aria-hidden="true"></span>
   <div class="cosmos-horizon" aria-hidden="true"></div>
 
   <div class="wrap cosmos-inner">
@@ -58,7 +60,7 @@ const figures = [
       {figures.map((figure) => (
         <div>
           <dt>{figure.label}</dt>
-          <dd>{figure.value}</dd>
+          <dd data-count={figure.count}>{figure.value}</dd>
         </div>
       ))}
     </dl>

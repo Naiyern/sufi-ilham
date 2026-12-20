@@ -47,6 +47,12 @@ const orderIndex = orderList.findIndex((item) => item.slug === book.slug);
 const previousBook = orderIndex > 0 ? orderList[orderIndex - 1] : undefined;
 const nextBook = orderIndex >= 0 ? orderList[orderIndex + 1] : undefined;
 const status = book.comingSoon ? 'Forthcoming' : book.free ? 'Read free online' : isNewRelease(book) ? 'New release' : 'Available now';
+/* Rough reading time at ~1.1 minutes a page — a promise the facts row can
+   keep without pretending to know the reader's pace. */
+const readMinutes = book.pages && !book.comingSoon ? Math.max(1, Math.round(book.pages * 1.1)) : 0;
+const readLabel = readMinutes > 59
+  ? `~${Math.floor(readMinutes / 60)}h ${String(readMinutes % 60).padStart(2, '0')}m`
+  : readMinutes > 0 ? `~${readMinutes} min` : '';
 
 const jsonld = [
   {
@@ -120,9 +126,16 @@ const jsonld = [
             <div class="book-hero-facts" aria-label="Book details">
               {book.pages && <div><strong>{book.pages}</strong><span>Pages</span></div>}
               {book.ku && <div><strong>KU</strong><span>Included</span></div>}
+              {readLabel && <div><strong>{readLabel}</strong><span>Reading time</span></div>}
               {book.free && <div><strong>Free</strong><span>To read</span></div>}
               {book.comingSoon && <div><strong>Next</strong><span>Forthcoming</span></div>}
             </div>
+            {book.series && seriesInfo && book.order && orderList.length > 1 && (
+              <p class="book-series-progress">
+                <span>Book {book.order} of {orderList.length} · {seriesInfo.name}</span>
+                <i aria-hidden="true"><b style={`--p:${Math.round((book.order / orderList.length) * 100)}%`}></b></i>
+              </p>
+            )}
 
             <div class="book-hero-actions">
               {book.free && <a class="btn solid" href={readUrl}>Read free online <span aria-hidden="true">→</span></a>}
@@ -245,8 +258,8 @@ const jsonld = [
           <nav class="book-order-nav" aria-label="Series reading order">
             <div><span class="label mark">Reading order</span><h2>Continue the journey.</h2></div>
             <div class="book-order-links">
-              {previousBook && <a href={`${base}/books/${previousBook.slug}/`}><span>← Previous book</span><strong>{previousBook.title}</strong></a>}
-              {nextBook && <a href={`${base}/books/${nextBook.slug}/`}><span>Next book →</span><strong>{nextBook.title}{nextBook.comingSoon ? ' · Forthcoming' : ''}</strong></a>}
+              {previousBook && <a href={`${base}/books/${previousBook.slug}/`}><img class="order-nav-cover" src={coverUrl(previousBook.img, base)} alt="" width="44" height="66" loading="lazy" decoding="async" /><span>← Previous book</span><strong>{previousBook.title}</strong></a>}
+              {nextBook && <a href={`${base}/books/${nextBook.slug}/`}><img class="order-nav-cover" src={coverUrl(nextBook.img, base)} alt="" width="44" height="66" loading="lazy" decoding="async" /><span>Next book →</span><strong>{nextBook.title}{nextBook.comingSoon ? ' · Forthcoming' : ''}</strong></a>}
             </div>
           </nav>
         )}

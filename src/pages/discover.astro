@@ -28,6 +28,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <section class="discover-paths" id="paths">
     <div class="wrap">
+      <nav class="path-jump" aria-label="Jump to a reading path">
+        {readingPaths.map((path) => <a href={`#path-${path.number}`}>{path.number} · {path.eyebrow} <span aria-hidden="true">↓</span></a>)}
+      </nav>
       <div class="discover-section-head"><div><span class="discover-overline">A PLACE TO BEGIN / 01</span><h2>What are you<br /><em>looking for?</em></h2></div><p>Four doors into the archive. Choose the one that feels like yours—or wander between them.</p></div>
       <div class="path-list">
         {readingPaths.map((path) => {

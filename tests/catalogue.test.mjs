@@ -1855,3 +1855,53 @@ test('the first screen stays light', async () => {
   assert.equal(hero.getAttribute('width'), String(w));
   assert.equal(hero.getAttribute('height'), String(h));
 });
+
+test('ZENITH: every page carries its finish — counts, fills, covers, rails', () => {
+  const read = (route) => new JSDOM(readFileSync(join(projectRoot, 'dist', route, 'index.html'), 'utf8'));
+  assert.match(stylesheet, /ZENITH PASS/);
+  assert.match(stylesheet, /\.catalog-controls \{[^}]*position: sticky/s);
+  assert.match(stylesheet, /\.path-jump \{[^}]*position: sticky/s);
+  assert.match(stylesheet, /\.cmdk-row:hover[^}]*translateX\(4px\)/);
+  assert.doesNotMatch(stylesheet, /\.soon-step[^{}]*\{[^}]*\bopacity\s*:/s);
+
+  const appSource = readFileSync(join(projectRoot, 'src/scripts/app.ts'), 'utf8');
+  assert.match(appSource, /initNavSpy/);
+  assert.match(appSource, /initAuthorTime/);
+  assert.match(appSource, /Asia\/Kolkata/);
+
+  const home = new JSDOM(builtHtml);
+  const hd = home.window.document;
+  assert.equal(hd.querySelectorAll('.hero-stat strong[data-count]').length, 4, 'hero stats count up');
+  assert.equal(hd.querySelector('.cosmos-figures dd[data-count]').textContent.trim(), '40');
+  assert.ok(hd.querySelector('.cosmos-shoot'), 'cosmos has shooting stars');
+  assert.equal(hd.querySelector('.fbtn[data-filter="all"] .fbtn-count').textContent.trim(), '40', 'filter chip counts the catalogue');
+  assert.ok(hd.querySelector('[data-charcount="m"]'), 'message field counts characters');
+  assert.ok(hd.querySelector('[data-author-time]'), 'colophon carries the author time');
+  close(home);
+
+  const book = read('books/moons-legacy');
+  const bd = book.window.document;
+  assert.match(bd.querySelector('.book-hero-facts').textContent, /Reading time/, 'book facts carry reading time');
+  assert.match(bd.querySelector('.book-series-progress').textContent, /Book 3 of 3/, 'series progress names the place');
+  assert.ok(bd.querySelector('.order-nav-cover'), 'reading-order nav carries covers');
+  close(book);
+
+  const seriesPage = read('series/raven-ridge');
+  const sd = seriesPage.window.document;
+  assert.equal(sd.querySelectorAll('.s-step-cover').length, 3, 'every step wears its cover');
+  assert.match(sd.querySelector('.s-progress').textContent, /3 of 3 books available/, 'availability bar');
+  close(seriesPage);
+
+  const discover = read('discover');
+  assert.equal(discover.window.document.querySelectorAll('.path-jump a').length, 4, 'sticky path compass');
+  close(discover);
+
+  const notFound = new JSDOM(readFileSync(join(projectRoot, 'dist/404.html'), 'utf8'));
+  assert.equal(notFound.window.document.querySelectorAll('.not-found-books a').length, 3, '404 offers latest books');
+  close(notFound);
+
+  const reader = readFileSync(join(projectRoot, 'dist/read/darya-ka-aik-hissa/index.html'), 'utf8');
+  assert.match(reader, /chrome-hidden/, 'reader chrome hides on scroll down');
+  assert.match(reader, /updateTimeLeft/, 'reader estimates time left');
+  assert.match(reader, /id="rtime"/, 'reader carries the time-left chip');
+});

@@ -186,6 +186,18 @@ const plate = (i: number) =>
       @media (max-width: 640px) { .rttl { max-width: 26vw; } .ricon span.lbl { display: none; } .rpageind { display: none; } }
       .ricon:focus-visible, .rseg button:focus-visible, .rjump input:focus-visible { outline: 3px solid #bd7c20; outline-offset: 2px; }
       @media (prefers-reduced-motion: reduce) { body { transition: none; animation: none; } }
+      /* ---- ZENITH reader finish: focus chrome, time left, drop cap ---- */
+      .rtop { transition: transform .35s ease, background .25s; }
+      .rtop.chrome-hidden { transform: translateY(-110%); }
+      .rtop.chrome-hidden:focus-within { transform: none; }
+      .rtime { font: 600 .72rem system-ui; color: #8a6d1f; border: 1px solid rgba(120,110,90,.45); border-radius: 999px; padding: .18rem .55rem; white-space: nowrap; }
+      html[data-rtheme="dark"] .rtime { color: #e2b557; border-color: rgba(226,181,87,.4); }
+      .rbook { text-wrap: pretty; }
+      .rchap p { overflow-wrap: break-word; }
+      html[dir="ltr"] .rchap div > p:first-of-type::first-letter { font-family: var(--display, Georgia, serif); font-size: 2.6em; float: left; line-height: .82; padding: .06em .12em 0 0; color: #a8751f; }
+      html[dir="ltr"][data-rtheme="dark"] .rchap div > p:first-of-type::first-letter { color: #e2b557; }
+      .rpage { box-shadow: 0 14px 44px rgba(60,45,20,.30), 0 2px 8px rgba(60,45,20,.18); }
+      @media (prefers-reduced-motion: reduce) { .rtop { transition: none; } }
       @media print { .rtop, .rprogress, .rpanel, .rhero { display: none !important; } }
     </style>
   </head>
@@ -196,6 +208,7 @@ const plate = (i: number) =>
       <a class="ricon" href={backUrl} aria-label="Back to book page">←<span class="lbl"> Back</span></a>
       <span class="rttl" dir={dir}>{book.title}</span>
       {mode === 'pdf' && <span class="rpageind" id="rpageind">—</span>}
+      <span class="rtime" id="rtime" hidden></span>
       {mode === 'pdf' && <a class="ricon" href={pdf} target="_blank" rel="noopener" aria-label="Open the original PDF in a new tab">PDF</a>}
       <button class="ricon sp" id="rsetBtn" aria-label="Reading settings" aria-controls="rsettings" aria-expanded="false">Aa</button>
     </header>
@@ -365,6 +378,41 @@ const plate = (i: number) =>
         // Progress + saved position.
         var bar = document.getElementById('rprogress');
         var ticking = false;
+        var lastY = 0;
+        var rtimeEl = document.getElementById('rtime');
+        var rtopEl = document.querySelector('.rtop');
+        var totalWords = 0;
+        var rtextEl = document.querySelector('.rtext');
+        if (rtextEl) totalWords = (rtextEl.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+        function updateTimeLeft(p) {
+          if (!rtimeEl) return;
+          var mins = 0;
+          if (mode === 'pdf') {
+            var wrapEl = document.getElementById('rpages');
+            var pages = wrapEl ? parseInt(wrapEl.getAttribute('data-count') || '0', 10) : 0;
+            if (pages > 0) mins = pages * 1.5 * (1 - p);
+          } else if (totalWords > 0) {
+            mins = (totalWords / 200) * (1 - p);
+          }
+          if (mins >= 1) {
+            rtimeEl.hidden = false;
+            rtimeEl.textContent = '≈ ' + Math.round(mins) + ' min left';
+          } else if (p > 0.985) {
+            rtimeEl.hidden = false;
+            rtimeEl.textContent = 'Finish line';
+          } else {
+            rtimeEl.hidden = true;
+          }
+        }
+        function updateChrome() {
+          if (!rtopEl) return;
+          var y = window.scrollY;
+          var down = y > lastY + 6 && y > 340;
+          var up = y < lastY - 4;
+          if (down && !(setPanel && setPanel.classList.contains('open'))) rtopEl.classList.add('chrome-hidden');
+          else if (up || y <= 340) rtopEl.classList.remove('chrome-hidden');
+          lastY = y;
+        }
         function onScroll() {
           var h = document.documentElement.scrollHeight - window.innerHeight;
           var p = h > 0 ? window.scrollY / h : 0;
@@ -373,6 +421,8 @@ const plate = (i: number) =>
             localStorage.setItem(K, JSON.stringify({ y: Math.round(window.scrollY), p: Math.round(p * 1000) / 1000 }));
           } catch (e) {}
           updateInd();
+          updateTimeLeft(p);
+          updateChrome();
           ticking = false;
         }
         addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -386,6 +436,9 @@ const plate = (i: number) =>
           if (e.target.closest && e.target.closest('input,textarea,select,button,a,[contenteditable="true"]')) return;
           if (e.key === 'j') scrollBy({ top: innerHeight * 0.9, behavior: 'smooth' });
           else if (e.key === 'k') scrollBy({ top: -innerHeight * 0.9, behavior: 'smooth' });
+          else if (e.key === '+' || e.key === '=') { prefs.font = Math.min(2.1, prefs.font + 0.08); apply(); }
+          else if (e.key === '-') { prefs.font = Math.max(0.95, prefs.font - 0.08); apply(); }
+          else if (e.key === 'f') { if (rtopEl) rtopEl.classList.toggle('chrome-hidden'); }
         });
 
         var reflowPdf = function () {};

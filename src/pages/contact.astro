@@ -53,7 +53,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <option>Other</option>
           </select>
         </div>
-        <div><label for="m">Message</label><textarea id="m" name="message" required></textarea></div>
+        <div><label for="m">Message</label><textarea id="m" name="message" required maxlength="600" data-charcount-target></textarea><p class="char-count" data-charcount="m"><span data-charcount-n>0</span> / 600</p></div>
         <button class="btn solid" id="waSend" type="button">Send via WhatsApp →</button>
         <p class="note" id="waNote" role="status" aria-live="polite">Your message opens in WhatsApp — nothing is stored on this website.</p>
       </div>

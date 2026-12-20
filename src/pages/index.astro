@@ -20,16 +20,6 @@ const [portraitW, portraitH] = await publicImageSize(portrait.rel, [900, 1200]);
 const [fluteW, fluteH] = await publicImageSize('images/sufi-ilham-flute.webp', [900, 900]);
 const [childW, childH] = await publicImageSize('images/sufi-ilham-childhood.webp', [760, 760]);
 
-/* Genre chips derive from the catalogue schema (catalogue-schema.ts) so a
-   new genre appears here automatically — and validation there rejects a
-   book whose genre has no chip. */
-const filters = [
-  { id: 'all', label: 'All' },
-  { id: 'new', label: 'New' },
-  ...GENRES.map((id) => ({ id, label: GENRE_LABELS[id] ?? id })),
-  { id: 'free', label: 'Free to Read' },
-  { id: 'ku', label: 'Kindle Unlimited' },
-];
 
 const seriesOptions = [
   { id: 'all', label: 'All books' },
@@ -48,6 +38,17 @@ const cinematicReleaseArt = newReleases.find((b) => b.coverArt)?.coverArt;
 const releaseBackdrop = cinematicReleaseArt
   ? coverUrl(cinematicReleaseArt, base)
   : `${base}/images/sufi-ilham-flute.webp`;
+
+/* Genre chips derive from the catalogue schema (catalogue-schema.ts) so a
+   new genre appears here automatically — and validation there rejects a
+   book whose genre has no chip. Each chip carries its live count. */
+const filters = [
+  { id: 'all', label: 'All', count: books.length },
+  { id: 'new', label: 'New', count: newReleases.length },
+  ...GENRES.map((id) => ({ id, label: GENRE_LABELS[id] ?? id, count: books.filter((b) => b.genre === id).length })),
+  { id: 'free', label: 'Free to Read', count: books.filter((b) => b.free).length },
+  { id: 'ku', label: 'Kindle Unlimited', count: books.filter((b) => b.ku).length },
+];
 
 const ticker = [
   `${published.length} published titles`,
@@ -166,10 +167,10 @@ const jsonld = [
       </div>
 
       <div class="hero-stats" role="group" aria-label="Sufi Ilham's catalogue at a glance">
-        <div class="hero-stat"><strong>{published.length}</strong><span>Published titles</span></div>
-        <div class="hero-stat"><strong>{pages.toLocaleString()}</strong><span>Pages across titles</span></div>
-        <div class="hero-stat"><strong>{published.filter((b) => b.ku).length}</strong><span>On Kindle Unlimited</span></div>
-        <div class="hero-stat"><strong>{series.length}</strong><span>Book series</span></div>
+        <div class="hero-stat"><strong data-count={published.length}>{published.length}</strong><span>Published titles</span></div>
+        <div class="hero-stat"><strong data-count={pages}>{pages.toLocaleString()}</strong><span>Pages across titles</span></div>
+        <div class="hero-stat"><strong data-count={published.filter((b) => b.ku).length}>{published.filter((b) => b.ku).length}</strong><span>On Kindle Unlimited</span></div>
+        <div class="hero-stat"><strong data-count={series.length}>{series.length}</strong><span>Book series</span></div>
         <a class="hero-stat-link" href="#index">Enter the archive <span aria-hidden="true">↓</span></a>
       </div>
 
@@ -214,7 +215,7 @@ const jsonld = [
       <div class="catalog-controls reveal">
         <div class="filters" role="group" aria-label="Filter by genre or availability">
           {filters.map((f) => (
-            <button type="button" class="fbtn" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.label}</button>
+            <button type="button" class="fbtn" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.label} <sup class="fbtn-count" aria-hidden="true">{f.count}</sup></button>
           ))}
         </div>
         <div class="catalog-tools">
@@ -580,7 +581,7 @@ const jsonld = [
               <option>Translation Rights</option><option>Other</option>
             </select>
           </div>
-          <div><label for="m">Message</label><textarea id="m" name="message" required></textarea></div>
+          <div><label for="m">Message</label><textarea id="m" name="message" required maxlength="600" data-charcount-target></textarea><p class="char-count" data-charcount="m"><span data-charcount-n>0</span> / 600</p></div>
           <button class="btn solid" id="waSend" type="button">Send via WhatsApp →</button>
           <p class="note" id="waNote" role="status" aria-live="polite">Opens in WhatsApp — nothing is stored on this website.</p>
         </div>
