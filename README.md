@@ -1,8 +1,10 @@
 # Sufi Ilham — Official Author Website
 
 An original, cinematic multi-page website for **Sufi Ilham** (pen name of MD Naiyer Alam).
-The live catalogue in `src/data/books.json` contains **32 published titles** — 31 with Amazon
-store links and one free Urdu novella to read online — plus **four forthcoming titles**. The
+The live catalogue in `src/data/books.json` contains **37 entries** — **33 published titles**
+(32 with Amazon store links and one free Urdu novella to read online) plus **four forthcoming
+titles**. (Counts are derived from `books.json` by the test suite; keep them in step when a
+title is added.) The
 catalogue spans non-fiction, literary fiction, romance, fantasy, thrillers, and Urdu- and
 Hindi-language works. Catalogue data feeds the homepage, search, book pages, series pages and
 structured data. Every line of design, copy, code and music here was made for this site — no
@@ -24,21 +26,28 @@ templates, no stock, no copied marketing text.
 
 ## How to build and publish
 
-This is a static Astro site. Use **Node.js 22.19 or newer** to develop and generate the files
-(required by the current dependency versions); GitHub Pages serves the generated output without an application server or
-database.
+This is a static Astro site. Use **Node.js 22.22 or newer** (see `.nvmrc`) to develop and
+generate the files (required by the current dependency versions); GitHub Pages serves the
+generated output without an application server or database.
 
 ```bash
 npm ci
 npm run dev -- --host 0.0.0.0   # local preview at http://localhost:4321/sufi-ilham/
+npm run check                   # typecheck (astro check)
 npm run build                   # generate dist/ and verify it
-npm test                        # build, then run catalogue interaction regressions
+npm test                        # build, verify, then run the test suites
 npm run deploy                  # test, sync and verify GitHub Pages output in the repo root
 ```
 
+Every push and pull request runs the same check/build/test/audit pipeline in GitHub Actions
+(`.github/workflows/ci.yml`), and Dependabot opens weekly dependency-update PRs, so a change
+does not reach `main` unbuilt or unaudited.
+
 This repository's GitHub Pages site is <https://naiyern.github.io/sufi-ilham/>. Pages serves the
 **repository root** of `main` (`build_type: legacy`), so `npm run deploy` copies Astro's `dist/`
-output to the root. The deploy script also clears stale hashed `_astro/` bundles before copying.
+output to the root. The sync step (`scripts/deploy-sync.mjs`) first removes the generated
+directories (`_astro/`, route folders, `images/`, `vendor/`), so files the build no longer
+produces — renamed pages, old hashed bundles, removed images — do not linger on the live site.
 Running it only prepares files locally; publishing still requires those generated files to reach
 the configured Pages branch.
 
@@ -100,19 +109,21 @@ not the Astro source tree alone.
 ## The soundtrack
 
 `public/sama.mp3` is an original ambient piece written for this site — nothing sampled,
-every sound synthesised from scratch. It is built on **Maqam Hijaz** (the mode with
-the augmented second that gives Sufi and Middle-Eastern music its devotional colour),
-played in free rhythm with no fixed beat:
+every sound synthesised from scratch by `scripts/audio/sama.py` (regenerate with
+`pip install -r scripts/audio/requirements.txt && python3 scripts/audio/sama.py`). It is a
+slowly breathing **D-minor** bed in free rhythm with no fixed beat:
 
-- a tanpura-like drone on D and A that slowly beats and breathes
-- a ney (reed flute) line with breath noise and portamento between notes
-- bowed swells underneath, in the low octave
-- a daf frame-drum heartbeat on a 4.5-second breath cycle, very soft
-- a distant wordless "hu" pad through the middle section
+- a two-voice-per-pitch drone (D2–E4) whose swells each divide the loop, so the chord
+  never lands in the same place twice within a listen
+- a reed-like, band-limited harmonic stack over the drone root
+- a quiet upper pad, including a B-flat colour that enters for the middle third
+- filtered air and sparse struck bells (D-minor pentatonic), all sent through a
+  synthetic hall
 
-It runs 5 minutes 52 seconds and loops seamlessly. New visitors start in silence;
-playback is an explicit opt-in, the audio is not preloaded, and the preference is
-remembered across pages and visits.
+It runs exactly **3 minutes** (180 seconds, 112 kbps mono, ~2.5 MB) and loops seamlessly —
+every slow oscillator completes whole cycles inside the loop and the reverb tail is
+cross-folded into the head. New visitors start in silence; playback is an explicit opt-in,
+the audio is not preloaded, and the preference is remembered across pages and visits.
 
 ## Recent improvements
 
@@ -143,8 +154,14 @@ remembered across pages and visits.
   sends it.
 - Made `npm run deploy` replace old hashed `_astro/` bundles before copying the fresh static
   output, avoiding stale generated assets in the Pages root.
-- Upgraded Astro to 7.3.8 for the current security fixes, updated vulnerable transitive packages,
-  and moved the optional photo workflow to Node 22; `npm audit` now reports zero vulnerabilities.
+- Upgraded Astro and cleared the critical/high advisories in its Vite toolchain; CI now runs
+  `npm audit --audit-level=high` on every change (a few moderate advisories remain inside
+  Astro's build-time `svgo` chain, with no non-breaking fix published yet — they never reach
+  visitors, as the shipped site is static files). Dependabot proposes weekly updates.
+- Added `astro check` typechecking, build-time catalogue validation and HTML sanitisation
+  (`src/data/catalogue-schema.ts`, `src/data/safe-html.ts`), a cross-platform deploy sync that
+  deletes stale generated files, and unit tests for the upload server, portrait resolver,
+  sanitiser, and verifier fixtures (`tests/logic.test.mjs`).
 
 ## Design direction and UI skill
 
@@ -256,9 +273,10 @@ listed in the searchable catalogue alongside the other recently published books.
 |---|---|---|---|---|
 | The Spare Key Summer | B0HKHL8D6Q | B0HKKCX4H9 | 234 | 21 Sept 2026 |
 
-## Published catalogue: 29 titles
+## Published catalogue: 33 titles
 
-The catalogue currently contains **28 Amazon-linked titles and one free online Urdu novella**.
+The catalogue currently contains **32 Amazon-linked titles and one free online Urdu novella**
+(33 published in total; four forthcoming Cartographers titles make 37 entries).
 Page counts and edition details below follow `src/data/books.json`; the full live record is the
 source of truth when a retail listing changes.
 
@@ -294,8 +312,9 @@ source of truth when a retail listing changes.
 30. **First Person Singular: The Science and Mystery of Being You** — 200 pp · consciousness and philosophy
 31. **The Caregiving Launch Plan: Your First 90 Days** — 224 pp · caregiving guide
 32. **The Ninth Bell** — 303 pp · The Nine Hours #1
+33. **More Than a Symbol** — 503 pp (Kindle) / 386 pp (paperback) · society, belief and freedom
 
-### Forthcoming (not included in the 32 published titles)
+### Forthcoming (not included in the 33 published titles)
 
 - *The Library of Drowned Days*
 - *The Seven Unwritten Days*
@@ -309,13 +328,18 @@ Instagram: **@Sufiilham07** (author) · **@naiyer_fx** (personal)
 
 ## Main portrait — exact image workflow
 
-The build-time resolver selects the most recently modified file named
-`public/images/sufi-ilham-portrait.{png,jpg,jpeg,webp}`. The source bytes are not processed during
-build; CSS may crop the portrait to fit the hero or gallery frame on screen.
+The build-time resolver selects the first existing file in a fixed priority order —
+`public/images/sufi-ilham-portrait.{png,jpg,jpeg,webp}` (png > jpg > jpeg > webp) — regardless
+of file timestamps, which git checkouts do not preserve. Normally exactly one variant exists;
+if several do, the build warns and names the ignored ones. The source bytes are not processed
+during build; CSS may crop the portrait to fit the hero or gallery frame on screen.
 
 - Replace locally with `node scripts/replace-portrait.mjs /path/to/photo.png`, then run
   `npm run deploy`. The script copies the original bytes into the source, public and legacy image
-  locations and removes stale portrait variants.
+  locations, removes stale portrait variants, and verifies the content really is the image
+  type its extension claims.
+- Or use the intake page: `npm run upload:photo` (loopback-only by default; see the header of
+  `scripts/upload-server.mjs` for the token required to bind a network interface).
 - Optional GitHub automation: copy `docs/rebuild-on-photo-upload.yml` to
   `.github/workflows/` to rebuild and commit the generated site when a portrait changes. Review
   the workflow's write permission and branch behavior before enabling it.

@@ -3,7 +3,10 @@
    modal (app.ts) and the Amazon interstitial (amazon.ts) read it from here so
    it is fetched at most once per visit and never bloats the HTML. */
 export type Book = {
-  title: string; altTitle?: string; language?: string; sub?: string; kicker?: string; quote?: string; desc?: string; img: string;
+  /* Mirrors the payload built in src/pages/book-store.json.ts — keep the
+     two in step; `astro check` plus the payload test guard the drift that
+     once dropped `pages` from here and the payload alike. */
+  title: string; altTitle?: string; language?: string; sub?: string; kicker?: string; quote?: string; desc?: string; pages?: number; img: string;
   spec?: string[]; us?: string; in?: string; uk?: string; ca?: string; au?: string; paperback?: string;
   free?: boolean; comingSoon?: boolean; pdf?: string; read?: string; dir?: 'rtl' | 'ltr';
 };

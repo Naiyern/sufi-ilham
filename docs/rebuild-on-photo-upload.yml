@@ -28,19 +28,21 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Build and test
+        run: npm test
 
+      # deploy-sync removes generated dirs first, so stale files from the
+      # previous build cannot linger in the committed output.
       - name: Sync build output to repo root (Pages serves root)
         run: |
-          rm -rf _astro
-          cp -r dist/. .
+          node scripts/deploy-sync.mjs
+          node scripts/verify-build.mjs --root
           rm -rf dist
 
       - name: Commit rebuilt site

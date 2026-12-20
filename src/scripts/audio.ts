@@ -85,7 +85,7 @@ export function initAudio() {
   a.addEventListener('play', paint);
   a.addEventListener('pause', paint);
 
-  /* Do not fetch the 3.4 MB soundtrack until a gesture — play() on load
+  /* Do not fetch the 2.5 MB soundtrack until a gesture — play() on load
      was the main reason the homepage felt heavy even with preload="none". */
   paint();
   if (wanted) arm();

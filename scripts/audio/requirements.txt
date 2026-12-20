@@ -1,0 +1,4 @@
+# Regenerate public/sama.mp3:  pip install -r scripts/audio/requirements.txt
+#                            python3 scripts/audio/sama.py
+numpy>=1.26
+lameenc>=1.4

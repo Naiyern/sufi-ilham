@@ -51,7 +51,7 @@ export function initWelcome(doc: Document = document, options: WelcomeOptions = 
   let visualFrame: number | undefined;
   let audioContext: AudioContext | null = null;
   let analyser: AnalyserNode | null = null;
-  let frequencies: Uint8Array | null = null;
+  let frequencies: Uint8Array<ArrayBuffer> | null = null;
 
   const remember = () => {
     try { storage?.setItem(WELCOME_STORAGE_KEY, 'seen'); } catch { /* private mode */ }
@@ -120,13 +120,14 @@ export function initWelcome(doc: Document = document, options: WelcomeOptions = 
     if (!reduced) {
       const levels: number[] = [];
       if (analyser && frequencies) {
-        analyser.getByteFrequencyData(frequencies);
-        const available = Math.min(24, frequencies.length);
-        bands.forEach((band, index) => {
+        const freq = frequencies;
+        analyser.getByteFrequencyData(freq);
+        const available = Math.min(24, freq.length);
+        bands.forEach((_band, index) => {
           const from = Math.floor(index * available / bands.length);
           const to = Math.max(from + 1, Math.floor((index + 1) * available / bands.length));
           let sum = 0;
-          for (let bin = from; bin < to; bin += 1) sum += frequencies[bin] ?? 0;
+          for (let bin = from; bin < to; bin += 1) sum += freq[bin] ?? 0;
           levels.push(Math.min(1, (sum / (to - from) / 255) * 2.1));
         });
       } else {

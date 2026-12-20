@@ -1,5 +1,5 @@
 ---
-import { coverUrl, formatPublished, isNewRelease } from '../data/site';
+import { coverUrl, formatPublished, isNewRelease, GENRE_LABELS, LANGUAGE_NAMES, series } from '../data/site';
 import type { Book } from '../data/site';
 import Cover from './Cover.astro';
 import Book3D from './Book3D.astro';
@@ -8,18 +8,13 @@ interface Props { book: Book; n: number }
 const { book, n } = Astro.props;
 const src = coverUrl(book.img, base);
 const fresh = isNewRelease(book);
-const kindMap: Record<string, string> = {
-  'self-help': 'Self-help', philosophy: 'Philosophy', fiction: 'Fiction',
-  romance: 'Romance', romantasy: 'Romantasy', thriller: 'Thriller',
-};
-const seriesNames: Record<string, string> = {
-  maple: 'The Maple Falls Romance Series',
-  tithe: 'The Tithe Crown Trilogy',
-  carto: 'The Cartographers of Lost Tomorrows',
-  song: 'The Song of the Unbroken Sky',
-  'nine-hours': 'The Nine Hours',
-};
-const languageNames: Record<string, string> = { ur: 'Urdu', hi: 'Hindi', en: 'English' };
+/* Labels derive from site.ts (single source of truth) instead of copies
+   kept here that drift whenever a genre, series, or language is added. */
+const kindMap: Record<string, string> = GENRE_LABELS;
+const seriesNames: Record<string, string> = Object.fromEntries(
+  series.map((s) => [s.id, s.name.replace(/ ·.*$/, '')]),
+);
+const languageNames: Record<string, string> = LANGUAGE_NAMES;
 const tags = [book.genre, book.ku ? 'ku' : '', book.free ? 'free' : '', book.series ?? '', fresh ? 'new' : ''].filter(Boolean).join(' ');
 const searchText = [
   book.title,

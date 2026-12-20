@@ -1,23 +1,48 @@
 #!/usr/bin/env node
 /* Direct photo intake server (byte-for-byte, zero processing).
  *
- * The chat attachment pipeline never delivered the user's file into this
- * sandbox, so this page receives the ORIGINAL bytes straight from the
- * user's browser through the live-preview proxy and writes them untouched
- * to public/images/sufi-ilham-portrait.<ext>.
+ * Receives the ORIGINAL photo bytes from a browser and writes them untouched
+ * to public/images/sufi-ilham-portrait.<ext>, removing any stale portrait
+ * variants in other extensions (which would otherwise compete at build
+ * time). Nothing is resized, cropped, recompressed or AI-processed.
  *
- *   node scripts/upload-server.mjs        (listens on 0.0.0.0:8080)
+ *   node scripts/upload-server.mjs            (127.0.0.1:8080)
+ *   PORT=8080 HOST=0.0.0.0 UPLOAD_TOKEN=secret node scripts/upload-server.mjs
  *
- * Nothing is resized, cropped, recompressed or AI-processed: the request
- * body IS the file, stored as-is.
+ * Safety: binds loopback by default. Binding a non-loopback interface
+ * REQUIRES UPLOAD_TOKEN (send it as the `x-upload-token` header, or open
+ * the page once with ?token=... — it is kept in sessionStorage). Uploads
+ * are capped (UPLOAD_MAX_BYTES, default 25 MB) and the file type is
+ * sniffed from magic bytes — the filename extension is never trusted.
+ * Exported as createUploadServer() for tests; listening only happens when
+ * run directly.
  */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { timingSafeEqual } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
-const PUB = path.join(ROOT, 'public', 'images');
-const PORT = Number(process.env.PORT || 8080);
+const DEFAULT_DIR = path.join(ROOT, 'public', 'images');
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
+const MAX_DEFAULT = 25 * 1024 * 1024;
+
+/** Sniff the real image type from magic bytes; null when not PNG/JPEG/WebP. */
+export function sniffImageType(buf) {
+  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return '.png';
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return '.jpg';
+  if (buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return '.webp';
+  return null;
+}
+
+function tokenOk(provided, expected) {
+  if (!expected) return true;
+  if (!provided) return false;
+  const a = Buffer.from(String(provided));
+  const b = Buffer.from(String(expected));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 const PAGE = `<!doctype html>
 <html lang="en">
@@ -52,7 +77,7 @@ const PAGE = `<!doctype html>
     <div id="drop">
       <b>Drop your photo here</b><br />
       <span>or click to browse (PNG / JPG / WebP, any size)</span>
-      <input id="file" type="file" accept="image/*" hidden />
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
     </div>
     <img id="prev" alt="preview of your exact photo" />
     <div id="status"></div>
@@ -63,15 +88,18 @@ const PAGE = `<!doctype html>
   const prev = document.getElementById('prev');
   const status = document.getElementById('status');
   const show = (msg, cls) => { status.textContent = msg; status.className = cls || ''; };
+  const token = new URLSearchParams(location.search).get('token')
+    || sessionStorage.getItem('upload-token') || '';
+  if (token) sessionStorage.setItem('upload-token', token);
 
   const send = async (f) => {
-    const ext = (f.name.match(/\\.(png|jpe?g|webp)$/i)?.[0] || '.jpg').toLowerCase();
     show('Uploading ' + f.name + ' …');
     prev.src = URL.createObjectURL(f);
     prev.style.display = 'block';
     try {
-      const r = await fetch('/upload?ext=' + encodeURIComponent(ext), { method: 'POST', body: f });
-      const j = await r.json();
+      const headers = token ? { 'x-upload-token': token } : {};
+      const r = await fetch('/upload', { method: 'POST', body: f, headers });
+      const j = await r.json().catch(() => ({}));
       if (j.ok) show('Received ' + j.bytes.toLocaleString() + ' bytes as ' + j.name + '. Publishing now — done when the site shows it.', 'ok');
       else show('Upload failed: ' + (j.error || r.status), 'err');
     } catch (e) { show('Upload failed: ' + e.message, 'err'); }
@@ -90,51 +118,94 @@ const PAGE = `<!doctype html>
 </body>
 </html>`;
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+function json(res, code, obj) {
+  res.statusCode = code;
+  res.setHeader('content-type', 'application/json');
+  res.end(JSON.stringify(obj));
+}
 
-  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-    res.setHeader('content-type', 'text/html; charset=utf-8');
-    res.setHeader('cache-control', 'no-store');
-    res.end(PAGE);
-    return;
-  }
+export function createUploadServer({ dir = DEFAULT_DIR, token = '', maxBytes = MAX_DEFAULT } = {}) {
+  return http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
 
-  if (req.method === 'POST' && url.pathname === '/upload') {
-    let ext = (url.searchParams.get('ext') || '.jpg').toLowerCase();
-    if (ext === '.jpeg') ext = '.jpg';
-    if (!['.png', '.jpg', '.webp'].includes(ext)) {
-      res.statusCode = 400;
-      res.setHeader('content-type', 'application/json');
-      res.end(JSON.stringify({ ok: false, error: 'unsupported extension ' + ext }));
+    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      res.setHeader('cache-control', 'no-store');
+      res.end(PAGE);
       return;
     }
-    const chunks = [];
-    req.on('data', (c) => chunks.push(c));
-    req.on('end', () => {
-      try {
-        const buf = Buffer.concat(chunks);
-        if (buf.length < 1024) throw new Error('file too small — nothing received');
-        const name = `sufi-ilham-portrait${ext}`;
-        fs.mkdirSync(PUB, { recursive: true });
-        fs.writeFileSync(path.join(PUB, name), buf);
-        console.log(`PORTRAIT_RECEIVED file=${name} bytes=${buf.length}`);
-        res.setHeader('content-type', 'application/json');
-        res.end(JSON.stringify({ ok: true, name, bytes: buf.length }));
-      } catch (err) {
-        console.log(`PORTRAIT_FAILED ${String((err && err.message) || err)}`);
-        res.statusCode = 500;
-        res.setHeader('content-type', 'application/json');
-        res.end(JSON.stringify({ ok: false, error: String(err) }));
+
+    if (req.method === 'POST' && url.pathname === '/upload') {
+      const provided = req.headers['x-upload-token'] || url.searchParams.get('token') || '';
+      if (!tokenOk(provided, token)) {
+        json(res, 401, { ok: false, error: 'missing or invalid upload token' });
+        return;
       }
-    });
-    return;
+      const chunks = [];
+      let total = 0;
+      let tooLarge = false;
+      req.on('data', (c) => {
+        total += c.length;
+        if (total > maxBytes) {
+          if (!tooLarge) { tooLarge = true; chunks.length = 0; }
+          return; // drain without buffering so memory stays bounded
+        }
+        chunks.push(c);
+      });
+      req.on('end', () => {
+        if (tooLarge) {
+          json(res, 413, { ok: false, error: `file exceeds ${maxBytes} bytes` });
+          return;
+        }
+        try {
+          const buf = Buffer.concat(chunks);
+          if (buf.length < 1024) throw new Error('file too small — nothing received');
+          const ext = sniffImageType(buf);
+          if (!ext) {
+            json(res, 400, { ok: false, error: 'not a PNG, JPEG or WebP image (by content)' });
+            return;
+          }
+          const name = `sufi-ilham-portrait${ext}`;
+          fs.mkdirSync(dir, { recursive: true });
+          /* Remove stale variants so exactly one portrait remains — the
+             build-time resolver must never face a choice between files. */
+          for (const f of fs.readdirSync(dir)) {
+            if (/^sufi-ilham-portrait(-?\d*)\.(png|jpe?g|webp)$/i.test(f) && f !== name) {
+              fs.rmSync(path.join(dir, f), { force: true });
+            }
+          }
+          const tmp = path.join(dir, `.portrait-upload-${process.pid}.tmp`);
+          fs.writeFileSync(tmp, buf);
+          fs.renameSync(tmp, path.join(dir, name));
+          console.log(`PORTRAIT_RECEIVED file=${name} bytes=${buf.length}`);
+          json(res, 200, { ok: true, name, bytes: buf.length });
+        } catch (err) {
+          console.log(`PORTRAIT_FAILED ${String((err && err.message) || err)}`);
+          json(res, 500, { ok: false, error: String((err && err.message) || err) });
+        }
+      });
+      req.on('error', () => { /* client went away; nothing written yet */ });
+      return;
+    }
+
+    res.statusCode = 404;
+    res.end('not found');
+  });
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  const host = process.env.HOST || '127.0.0.1';
+  const token = process.env.UPLOAD_TOKEN || '';
+  if (!LOOPBACK_HOSTS.has(host) && !token) {
+    console.error(`Refusing to bind ${host} without UPLOAD_TOKEN set.`);
+    process.exit(1);
   }
-
-  res.statusCode = 404;
-  res.end('not found');
-});
-
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`UPLOAD_SERVER_LISTENING port=${PORT}`);
-});
+  const port = Number(process.env.PORT || 8080);
+  createUploadServer({
+    token,
+    maxBytes: Number(process.env.UPLOAD_MAX_BYTES || MAX_DEFAULT),
+  }).listen(port, host, () => {
+    console.log(`UPLOAD_SERVER_LISTENING host=${host} port=${port} auth=${token ? 'on' : 'loopback-only'}`);
+  });
+}

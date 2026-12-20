@@ -7,7 +7,7 @@ import Cosmos from '../components/Cosmos.astro';
 import Book3D from '../components/Book3D.astro';
 import AnimatedCover from '../components/AnimatedCover.astro';
 import FlowBlend from '../components/FlowBlend.astro';
-import { books, published, series, seriesBooks, site, themes, journey, coverUrl, byNewest, newReleases, isNewRelease, formatPublished, pageCount, latestPublished, seriesStructuredData } from '../data/site';
+import { books, published, series, seriesBooks, site, themes, journey, coverUrl, byNewest, newReleases, isNewRelease, formatPublished, pageCount, latestPublished, seriesStructuredData, GENRES, GENRE_LABELS } from '../data/site';
 import { publicImageSize } from '../data/image-size';
 import { resolvePortrait } from '../data/portrait';
 
@@ -20,15 +20,13 @@ const [portraitW, portraitH] = await publicImageSize(portrait.rel, [900, 1200]);
 const [fluteW, fluteH] = await publicImageSize('images/sufi-ilham-flute.webp', [900, 900]);
 const [childW, childH] = await publicImageSize('images/sufi-ilham-childhood.webp', [760, 760]);
 
+/* Genre chips derive from the catalogue schema (catalogue-schema.ts) so a
+   new genre appears here automatically — and validation there rejects a
+   book whose genre has no chip. */
 const filters = [
   { id: 'all', label: 'All' },
   { id: 'new', label: 'New' },
-  { id: 'philosophy', label: 'Philosophy' },
-  { id: 'self-help', label: 'Self-Help' },
-  { id: 'fiction', label: 'Fiction' },
-  { id: 'romance', label: 'Romance' },
-  { id: 'romantasy', label: 'Romantasy' },
-  { id: 'thriller', label: 'Thriller' },
+  ...GENRES.map((id) => ({ id, label: GENRE_LABELS[id] ?? id })),
   { id: 'free', label: 'Free to Read' },
   { id: 'ku', label: 'Kindle Unlimited' },
 ];
