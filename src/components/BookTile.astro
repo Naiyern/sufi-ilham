@@ -52,7 +52,7 @@ const sortTitle = (book.altTitle || book.title).normalize('NFKD').toLowerCase();
   aria-controls="modal"
   aria-label={`Open details for ${book.altTitle || book.title}`}
 >
-  <div class="book-tile-cover">
+  <div class="book-tile-cover" style={`view-transition-name: book-${book.slug}`}>
     <Book3D title={book.altTitle || book.title} mark={String(n).padStart(2, '0')} pages={book.pages}>
       <Cover src={src} title={book.title} />
       {fresh && <span class="ribbon">New</span>}
