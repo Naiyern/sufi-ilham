@@ -1028,8 +1028,8 @@ test('cinematic scene blends add colour without consuming layout space', () => {
     assert.ok(blend?.hasAttribute('data-flow-blend'), `${selector}: expected an overlapping colour blend`);
     return blend;
   };
-  assert.equal(document.querySelector('#new').nextElementSibling, blendBefore('#shelf'));
-  assert.equal(blendBefore('#shelf').dataset.to, 'paper-2', 'the blend lands on the exact contact-sheet colour');
+  assert.equal(document.querySelector('#new').nextElementSibling, blendBefore('#series'));
+  assert.equal(blendBefore('#series').dataset.to, 'ink', 'the blend lands on the exact series colour');
   assert.equal(document.querySelector('#essay').nextElementSibling, blendBefore('#figures'));
   assert.equal(document.querySelector('#figures').nextElementSibling, blendBefore('#ending'));
   assert.equal(document.querySelector('#ending').nextElementSibling, blendBefore('#enquiries'));

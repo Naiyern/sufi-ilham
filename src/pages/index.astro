@@ -7,7 +7,7 @@ import Cosmos from '../components/Cosmos.astro';
 import Book3D from '../components/Book3D.astro';
 import AnimatedCover from '../components/AnimatedCover.astro';
 import FlowBlend from '../components/FlowBlend.astro';
-import { books, published, series, seriesBooks, site, themes, journey, coverUrl, byNewest, newReleases, isNewRelease, formatPublished, pageCount, latestPublished, seriesStructuredData, GENRES, GENRE_LABELS } from '../data/site';
+import { books, published, series, seriesBooks, site, themes, journey, coverUrl, byNewest, newReleases, formatPublished, pageCount, latestPublished, seriesStructuredData, GENRES, GENRE_LABELS } from '../data/site';
 import { publicImageSize } from '../data/image-size';
 import { resolvePortrait } from '../data/portrait';
 
@@ -41,7 +41,6 @@ const seriesOptions = [
 ];
 
 const pages = pageCount;
-const recent = byNewest.slice(0, 10);
 const indexed = [...byNewest, ...books.filter((b) => b.comingSoon)];
 const newestNames = newReleases.map((b) => b.title).join(' and ');
 const newestRomanNames = newReleases.map((b) => b.altTitle || b.title).join(' · ');
@@ -201,6 +200,74 @@ const jsonld = [
   </section>
   <FlowBlend to="ink" shelf />
 
+  <!-- ================= THE INDEX (catalogue) ================= -->
+  <section id="index" class="archive-chapter">
+    <div class="wrap">
+      <div class="folio reveal">
+        <h2>Find your next book.</h2>
+        <span class="label">{published.length} live · {books.length - published.length} forthcoming</span>
+      </div>
+      <p class="lede reveal" style="margin-bottom:2rem">
+        Every title by Sufi Ilham, newest first. Open a book to explore its available editions, reading options and series.
+      </p>
+
+      <div class="catalog-controls reveal">
+        <div class="filters" role="group" aria-label="Filter by genre or availability">
+          {filters.map((f) => (
+            <button type="button" class="fbtn" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.label}</button>
+          ))}
+        </div>
+        <div class="catalog-tools">
+          <label class="catalog-search">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+            <span class="sr-only">Search titles, series, genres, languages, availability and summaries</span>
+            <input id="bookSearch" type="search" placeholder="Title, series, theme…" autocomplete="off" aria-controls="bookGrid" />
+          </label>
+          <label class="catalog-select catalog-series">
+            <span class="sr-only">Filter by series</span>
+            <select id="seriesFilter" aria-controls="bookGrid">
+              {seriesOptions.map((option) => <option value={option.id}>{option.label}</option>)}
+            </select>
+            <span aria-hidden="true">⌄</span>
+          </label>
+          <label class="catalog-select catalog-sort">
+            <span class="sr-only">Sort books</span>
+            <select id="bookSort" aria-controls="bookGrid">
+              <option value="newest">Newest first</option>
+              <option value="title">Title A–Z</option>
+              <option value="pages">Fewest pages</option>
+            </select>
+            <span aria-hidden="true">⌄</span>
+          </label>
+          <span class="fcount" id="fcount" role="status" aria-live="polite" aria-atomic="true">Showing {books.length} of {books.length} titles</span>
+          <button class="catalog-reset js-catalog-reset" id="catalogReset" type="button" hidden>Reset filters</button>
+        </div>
+      </div>
+
+      <div class="catalog-grid reveal" id="bookGrid">
+        {indexed.map((b, i) => <BookTile book={b} n={i + 1} />)}
+      </div>
+      <div class="catalog-empty" id="bookEmpty" hidden>
+        <div>
+          <p class="label mark">No matching books</p>
+          <p>Try a broader title, theme or series, or reset the catalogue filters.</p>
+        </div>
+        <button class="catalog-reset js-catalog-reset" type="button">Reset catalogue</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-discovery" aria-labelledby="home-discovery-title">
+    <div class="wrap home-discovery-grid">
+      <div><span class="discover-overline">YOUR NEXT CHAPTER / START HERE</span><h2 id="home-discovery-title">Not sure where<br /><em>to begin?</em></h2></div>
+      <div><p>Come for a question. Stay for a story. Find your way through the archive with reading paths for curious minds, open hearts and new worlds.</p><div class="home-paths"><a href={`${base}/discover/#path-01`}>Ideas &amp; meaning <span>↗</span></a><a href={`${base}/discover/#path-02`}>Love &amp; connection <span>↗</span></a><a href={`${base}/discover/#path-03`}>Fiction &amp; fantasy <span>↗</span></a><a href={`${base}/discover/#path-04`}>Life &amp; growth <span>↗</span></a></div><a class="home-discovery-link" href={`${base}/discover/`}>Explore the reader’s guide <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </section>
+
+  <FlowBlend to="paper-2" />
+
   <!-- ================= NEW RELEASES (dated, not hardcoded) ================= -->
   <section id="new" class="cinema-reel" style={`--reel-still:url("${releaseBackdrop}")`}>
     <div class="wrap">
@@ -286,125 +353,6 @@ const jsonld = [
     </div>
   </section>
 
-
-  <FlowBlend to="paper-2" />
-
-  <!-- ================= SHELF ================= -->
-  <section id="shelf" class="contact-sheet" style="padding-top:0">
-    <div class="wrap">
-      <div class="folio reveal">
-        <h2>Recently published</h2>
-        <span class="label">Newest first →</span>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="shelf-scroll reveal">
-        {recent.map((b) => {
-          const src = coverUrl(b.img, base);
-          return (
-            <a
-              class="spine"
-              href={`${base}/books/${b.slug}/`}
-              data-slug={b.slug}
-              aria-haspopup="dialog"
-              aria-controls="modal"
-              aria-label={`Open details for ${b.altTitle || b.title}`}
-            >
-              <div class="spine-img">
-                <Book3D title={b.altTitle || b.title} pages={b.pages}>
-                  {b.coverArt ? (
-                    <AnimatedCover
-                      art={coverUrl(b.coverArt, base)}
-                      title={b.title}
-                      roman={b.altTitle}
-                      tagline="A Part of the River"
-                      author="صوفی الہام"
-                      authorRoman="Sufi Ilham"
-                      note="Free Urdu Novella"
-                      dir={b.dir ?? 'rtl'}
-                    />
-                  ) : (
-                    <Cover src={src} title={b.title} />
-                  )}
-                  {isNewRelease(b) && <span class="ribbon">New</span>}
-                </Book3D>
-              </div>
-              <h3 lang={b.language ?? 'en'} dir={b.dir ?? undefined}>{b.title}</h3>
-              <span class="label">
-                {formatPublished(b.published)}{b.pages ? ` · ${b.pages} pp` : ''}{b.ku ? ' · KU' : ''}
-              </span>
-            </a>
-          );
-        })}
-      </div>
-    </div>
-  </section>
-
-  <section class="home-discovery" aria-labelledby="home-discovery-title">
-    <div class="wrap home-discovery-grid">
-      <div><span class="discover-overline">YOUR NEXT CHAPTER / START HERE</span><h2 id="home-discovery-title">Not sure where<br /><em>to begin?</em></h2></div>
-      <div><p>Come for a question. Stay for a story. Find your way through the archive with reading paths for curious minds, open hearts and new worlds.</p><div class="home-paths"><a href={`${base}/discover/#path-01`}>Ideas &amp; meaning <span>↗</span></a><a href={`${base}/discover/#path-02`}>Love &amp; connection <span>↗</span></a><a href={`${base}/discover/#path-03`}>Fiction &amp; fantasy <span>↗</span></a><a href={`${base}/discover/#path-04`}>Life &amp; growth <span>↗</span></a></div><a class="home-discovery-link" href={`${base}/discover/`}>Explore the reader’s guide <span aria-hidden="true">↗</span></a></div>
-    </div>
-  </section>
-
-  <!-- ================= THE INDEX (catalogue) ================= -->
-  <section id="index" class="archive-chapter">
-    <div class="wrap">
-      <div class="folio reveal">
-        <h2>Find your next book.</h2>
-        <span class="label">{published.length} live · {books.length - published.length} forthcoming</span>
-      </div>
-      <p class="lede reveal" style="margin-bottom:2rem">
-        Every title by Sufi Ilham, newest first. Open a book to explore its available editions, reading options and series.
-      </p>
-
-      <div class="catalog-controls reveal">
-        <div class="filters" role="group" aria-label="Filter by genre or availability">
-          {filters.map((f) => (
-            <button type="button" class="fbtn" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.label}</button>
-          ))}
-        </div>
-        <div class="catalog-tools">
-          <label class="catalog-search">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-            </svg>
-            <span class="sr-only">Search titles, series, genres, languages, availability and summaries</span>
-            <input id="bookSearch" type="search" placeholder="Title, series, theme…" autocomplete="off" aria-controls="bookGrid" />
-          </label>
-          <label class="catalog-select catalog-series">
-            <span class="sr-only">Filter by series</span>
-            <select id="seriesFilter" aria-controls="bookGrid">
-              {seriesOptions.map((option) => <option value={option.id}>{option.label}</option>)}
-            </select>
-            <span aria-hidden="true">⌄</span>
-          </label>
-          <label class="catalog-select catalog-sort">
-            <span class="sr-only">Sort books</span>
-            <select id="bookSort" aria-controls="bookGrid">
-              <option value="newest">Newest first</option>
-              <option value="title">Title A–Z</option>
-              <option value="pages">Fewest pages</option>
-            </select>
-            <span aria-hidden="true">⌄</span>
-          </label>
-          <span class="fcount" id="fcount" role="status" aria-live="polite" aria-atomic="true">Showing {books.length} of {books.length} titles</span>
-          <button class="catalog-reset js-catalog-reset" id="catalogReset" type="button" hidden>Reset filters</button>
-        </div>
-      </div>
-
-      <div class="catalog-grid reveal" id="bookGrid">
-        {indexed.map((b, i) => <BookTile book={b} n={i + 1} />)}
-      </div>
-      <div class="catalog-empty" id="bookEmpty" hidden>
-        <div>
-          <p class="label mark">No matching books</p>
-          <p>Try a broader title, theme or series, or reset the catalogue filters.</p>
-        </div>
-        <button class="catalog-reset js-catalog-reset" type="button">Reset catalogue</button>
-      </div>
-    </div>
-  </section>
 
   <FlowBlend to="ink" />
 
