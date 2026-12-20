@@ -6195,3 +6195,443 @@ body.legal-page .mast::before {
   body::before, .grain { display: none !important; }
   html, body { background: #fff !important; }
 }
+
+/* =========================================================
+   ZENITH PASS — ten times the finish, every page (2026-12-20)
+   The ASTRAL night stays; this pass spends its effort on the
+   last mile of every surface: numbers that count, bars that
+   fill, rails that draw themselves, cards that answer the
+   cursor, and the small print made beautiful. Additive only —
+   every earlier rule keeps its word.
+   ========================================================= */
+
+/* ---- 1. the detail floor: numerals, edges, anchors ---- */
+.hero-stat strong, .cosmos-figures dd, .book-tile-meta, .s-meta, .annal time,
+.fcount, .book-hero-facts strong, .s-facts b, .colo-time, .char-count {
+  font-variant-numeric: tabular-nums;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mark-2) 55%, var(--paper-3));
+  border-radius: 99px; border: 2px solid var(--paper);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--mark-2); }
+section[id], div[id], article[id], .path-card { scroll-margin-top: 104px; }
+
+/* ---- 2. the masthead settles; the spy lights the chapter ---- */
+.mast { transition: border-color .4s, padding .4s var(--ease), box-shadow .4s var(--ease); }
+.mast.stuck { padding-block: .32rem; box-shadow: 0 18px 44px -20px rgba(0,0,0,.65); }
+.mast nav a.is-current { color: var(--mark-2); border-bottom-color: var(--mark-2); }
+.seek { transition: border-color .3s, background .3s, transform .25s var(--ease); }
+.seek:hover { border-color: var(--rule-2); background: var(--field); }
+.seek:active { transform: scale(.95); }
+
+/* ---- 3. hero life: breathing halo, fanning covers, sliding scenes ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-image-wrap { animation: zenith-halo 7s ease-in-out infinite alternate; }
+}
+@keyframes zenith-halo {
+  from { box-shadow: 0 0 110px -30px rgba(226,181,87,.32); }
+  to   { box-shadow: 0 0 150px -24px rgba(226,181,87,.52); }
+}
+@media (hover: hover) {
+  .hero-note-covers .cv { transition: transform .45s var(--ease); }
+  .hero-note:hover .hero-note-covers .cv:first-child { transform: rotate(-5deg) translateY(-3px); }
+  .hero-note:hover .hero-note-covers .cv:last-child  { transform: rotate(4deg) translateY(-3px); }
+}
+.scene-nav .scene-title { display: inline-block; transition: transform .3s var(--ease), color .3s; }
+.scene-nav a:hover .scene-title { transform: translateX(4px); color: var(--mark-2); }
+.scene-nav a:hover .scene-index { color: var(--mark-2); }
+
+/* ---- 4. cosmos: shooting stars over the settled sky ---- */
+.cosmos { overflow: hidden; }
+.cosmos-shoot {
+  position: absolute; top: 17%; left: 84%;
+  width: 150px; height: 2px; border-radius: 99px;
+  background: linear-gradient(90deg, #fff6e4, transparent);
+  opacity: 0; pointer-events: none; z-index: 1;
+}
+.cosmos-shoot.shoot-b { top: 33%; left: 62%; width: 104px; animation-delay: 6s; }
+@media (prefers-reduced-motion: no-preference) {
+  .cosmos-shoot.shoot-a { animation: zenith-shoot 11s linear infinite; }
+  .cosmos-shoot.shoot-b { animation: zenith-shoot 17s linear infinite; animation-delay: 6s; }
+}
+@keyframes zenith-shoot {
+  0%, 82%  { opacity: 0; transform: translate3d(0,0,0) rotate(-18deg); }
+  86%      { opacity: .95; }
+  96%, 100% { opacity: 0; transform: translate3d(-32vw, 10vw, 0) rotate(-18deg); }
+}
+.cosmos-figures > div { transition: transform .35s var(--ease); }
+.cosmos-figures > div:hover { transform: translateY(-4px); }
+
+/* ---- 5. catalogue: a sticky instrument bar and counted filters ---- */
+@media (min-width: 761px) {
+  .catalog-controls {
+    position: sticky; top: 5.1rem; z-index: 60;
+    background: color-mix(in srgb, var(--paper-2) 86%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 24px 50px -28px rgba(0,0,0,.75);
+  }
+}
+.catalog-controls:focus-within {
+  border-color: var(--rule-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark-2) 20%, transparent), 0 24px 50px -28px rgba(0,0,0,.75);
+}
+.catalog-controls .fbtn {
+  padding: .5rem .9rem; min-height: 44px;
+  border: 1px solid transparent; border-radius: 100px;
+  transition: color .3s, border-color .3s, background .3s;
+}
+.catalog-controls .fbtn:hover { border-color: var(--rule-2); }
+.catalog-controls .fbtn[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--mark-2), color-mix(in srgb, var(--mark-2) 80%, #000));
+  color: #241503; border-bottom-color: transparent;
+}
+.fbtn-count { font-size: .6rem; color: var(--mark-2); opacity: .9; font-variant-numeric: tabular-nums; }
+.catalog-controls .fbtn[aria-pressed='true'] .fbtn-count { color: #241503; }
+.book-tile .cv img { transition: transform .6s var(--ease); }
+.book-tile-number { color: var(--mark-2); transition: text-shadow .3s; }
+@media (hover: hover) {
+  .book-tile:hover .cv img { transform: scale(1.05); }
+  .book-tile:hover .book-tile-number { text-shadow: 0 0 14px color-mix(in srgb, var(--mark-2) 65%, transparent); }
+}
+
+/* ---- 6. the release interlude becomes glass cards ---- */
+.release {
+  padding: clamp(1.2rem, 2.5vw, 2rem);
+  border: 1px solid var(--rule); border-radius: 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper-2) 90%, transparent), color-mix(in srgb, var(--paper) 96%, transparent));
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.7);
+  transition: transform .4s var(--ease), border-color .4s, box-shadow .4s;
+}
+.release:hover {
+  transform: translateY(-4px); border-color: var(--rule-2);
+  box-shadow: 0 38px 70px -30px rgba(0,0,0,.8);
+}
+.specs li::before { content: '✦'; color: var(--mark-2); margin-right: .45em; font-size: .85em; }
+
+/* ---- 7. series spreads: the fan answers the gate opening ---- */
+@media (hover: hover) and (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .series-spread:hover .spread-fan img {
+    transform: rotate(calc((var(--i) - 1.5) * 7deg)) translateY(calc(var(--i) * 4px));
+  }
+}
+.series-spread .spread-num { text-shadow: 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent); }
+.ord li { transition: background .3s, padding-left .3s var(--ease); }
+.ord li:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); padding-left: .5rem; }
+.ord li a { transition: color .3s; }
+
+/* ---- 8. the author chapter: a lit signature, a pulsing seam ---- */
+.author-chapter .pull { border-left: 0; padding-left: 1.4rem; position: relative; }
+.author-chapter .pull::before {
+  content: ''; position: absolute; left: 0; top: .15em; bottom: .15em; width: 3px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--mark-2), var(--mark));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mark) 55%, transparent);
+}
+@supports (-webkit-background-clip: text) {
+  .author-chapter .sig {
+    background: linear-gradient(92deg, var(--ink), var(--mark-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seam-knob { animation: zenith-knob 2.6s ease-in-out infinite; }
+}
+@keyframes zenith-knob {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mark-2) 45%, transparent); }
+  55%      { box-shadow: 0 0 0 9px transparent; }
+}
+
+/* ---- 9. threads and annals: rails that draw as you read ---- */
+.annals::after {
+  content: ''; position: absolute; left: 138px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--mark-2), var(--mark), transparent);
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  .annals::after { animation: zenith-line linear both; animation-timeline: view(); animation-range: entry 0% entry 92%; }
+}
+@keyframes zenith-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (max-width: 759px) { .annals::after { display: none; } }
+.annal { transition: transform .35s var(--ease); }
+.annal:hover { transform: translateX(6px); }
+.annals .annal time { color: var(--mark-2); }
+.threads-chapter .col { transition: transform .35s var(--ease); }
+.threads-chapter .col::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, var(--mark-2), transparent);
+  opacity: 0; transition: opacity .35s;
+}
+.threads-chapter .col:hover { transform: translateY(-5px); }
+.threads-chapter .col:hover::after { opacity: 1; }
+@supports (-webkit-background-clip: text) {
+  .threads-chapter .num {
+    background: linear-gradient(180deg, #f7efdb, var(--mark-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+
+/* ---- 10. forms and enquiries: labels wake, arrows lean, buttons shine ---- */
+.form > div:focus-within label { color: var(--mark-2); }
+.form label { transition: color .3s; }
+.form textarea { min-height: 8.5rem; resize: vertical; }
+.char-count {
+  margin: .35rem 0 0; text-align: right;
+  font: .62rem var(--mono); letter-spacing: .12em; color: var(--ink-3);
+}
+.char-count.near { color: var(--mark); }
+.rowlink .k { transition: color .3s; }
+.rowlink:hover .k { color: var(--mark-2); }
+.rowlink .arw { display: inline-block; transition: transform .3s var(--ease); }
+.rowlink:hover .arw { transform: translate(3px, -3px); }
+.btn.solid::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.28) 50%, transparent 62%);
+  transform: translateX(-130%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn.solid::before { transition: transform .8s var(--ease); }
+  .btn.solid:hover::before { transform: translateX(130%); }
+}
+@media (hover: none) { .btn.solid::before { display: none; } }
+
+/* ---- 11. book pages: facts glow, progress fills, orders carry covers ---- */
+.book-hero-facts div { transition: transform .3s var(--ease); }
+.book-hero-facts div:hover { transform: translateY(-3px); }
+@supports (-webkit-background-clip: text) {
+  .book-hero-facts strong {
+    background: linear-gradient(180deg, #f7efdb, color-mix(in srgb, var(--accent) 72%, #f7efdb));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.book-series-progress {
+  display: grid; gap: .45rem; margin-top: 1.2rem; max-width: 340px;
+  font: .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2);
+}
+.book-series-progress i, .s-progress i {
+  display: block; height: 5px; border-radius: 99px;
+  background: var(--rule); overflow: hidden;
+}
+.book-series-progress b, .s-progress b {
+  display: block; height: 100%; width: var(--p, 50%); border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--mark-2));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book-series-progress b, .s-progress b { animation: zenith-grow 1.1s .3s var(--ease-out) both; }
+}
+@keyframes zenith-grow { from { width: 0; } }
+.book-order-links a { transition: transform .35s var(--ease), background .35s, border-color .35s; }
+.book-order-links a:hover { transform: translateY(-3px); }
+.order-nav-cover {
+  width: 44px; height: 66px; object-fit: cover; border-radius: 6px; flex: 0 0 auto;
+  box-shadow: 0 10px 22px -8px rgba(0,0,0,.6);
+}
+.chap-list a { transition: transform .3s var(--ease), border-color .3s, background .3s; }
+.chap-list a:hover { transform: translateX(4px); }
+.chap-list a:hover .chap-n { color: var(--mark-2); }
+.buy-bar {
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 -18px 44px -18px rgba(0,0,0,.7), inset 0 1px 0 color-mix(in srgb, var(--mark-2) 35%, transparent);
+}
+
+/* ---- 12. series pages: covers in the track, a rail that fills ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .s-hero-bg img { animation: zenith-rise .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
+}
+@keyframes zenith-rise { from { opacity: 0; transform: translateY(26px); } }
+.s-progress {
+  display: grid; gap: .5rem; margin: 0 0 2rem; max-width: 420px;
+  font: .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2);
+}
+.s-track { position: relative; }
+.s-track::before {
+  content: ''; position: absolute; left: 59px; top: 0; bottom: 0; width: 2px; border-radius: 99px;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 22%, transparent));
+  opacity: .55; transform-origin: top; pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+  .s-track::before { animation: zenith-line linear both; animation-timeline: view(); animation-range: entry 0% entry 94%; }
+}
+@media (max-width: 880px) { .s-track::before { left: 42px; } }
+.s-step-cover {
+  float: left; display: block; line-height: 0;
+  margin: 0 1rem .35rem 0; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 14px 28px -12px rgba(0,0,0,.65);
+  transition: transform .35s var(--ease);
+}
+.s-step-cover img { width: 54px; height: 81px; object-fit: cover; display: block; }
+#order .s-step { transition: transform .35s var(--ease); }
+#order .s-step:hover { transform: translateX(5px); }
+#order .s-step:hover .s-step-cover { transform: rotate(-3deg) translateY(-2px); }
+@supports (-webkit-background-clip: text) {
+  #order .s-num {
+    background: linear-gradient(180deg, #f7efdb, var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+
+/* ---- 13. discover: a sticky compass and ghost numerals ---- */
+.path-jump {
+  position: sticky; top: 5.1rem; z-index: 55;
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  margin: 0 0 2.2rem; padding: .55rem;
+  border: 1px solid var(--rule); border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-2) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 20px 44px -22px rgba(0,0,0,.7);
+}
+.path-jump a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: .5rem .95rem; border-radius: 999px; border: 1px solid transparent;
+  font: .62rem var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-2); text-decoration: none;
+  transition: color .3s, border-color .3s, background .3s;
+}
+.path-jump a:hover { color: var(--mark-2); border-color: var(--rule-2); background: var(--field); }
+@media (max-width: 760px) {
+  .path-jump { flex-wrap: nowrap; overflow-x: auto; top: 4.6rem; scrollbar-width: none; }
+  .path-jump::-webkit-scrollbar { display: none; }
+  .path-jump a { white-space: nowrap; }
+}
+.path-card { position: relative; overflow: hidden; transition: box-shadow .4s; }
+.path-card:hover { box-shadow: 0 30px 60px -28px rgba(0,0,0,.65); }
+.path-card::before {
+  position: absolute; top: -.14em; right: .06em; z-index: 0; pointer-events: none;
+  font: italic 400 clamp(6rem, 13vw, 11rem)/1 var(--display);
+  color: color-mix(in srgb, var(--ink) 7%, transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.path-list .path-card:nth-child(1)::before { content: '01'; }
+.path-list .path-card:nth-child(2)::before { content: '02'; }
+.path-list .path-card:nth-child(3)::before { content: '03'; }
+.path-list .path-card:nth-child(4)::before { content: '04'; }
+.path-copy, .path-books { position: relative; z-index: 1; }
+@media (hover: hover) and (min-width: 861px) {
+  .path-card:hover .path-book:nth-child(1) .cv { transform: rotate(-3deg) translateY(-4px); }
+  .path-card:hover .path-book:nth-child(2) .cv { transform: translateY(-9px); }
+  .path-card:hover .path-book:nth-child(3) .cv { transform: rotate(3deg) translateY(-4px); }
+}
+@supports (-webkit-background-clip: text) {
+  .discover-hero h1 em, .discover-finale h2 em {
+    background: linear-gradient(92deg, var(--mark-2), var(--mark));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+
+/* ---- 14. 404: an orbit, a flowing numeral, and a way back in ---- */
+.not-found-number { position: relative; overflow: hidden; }
+.not-found-number::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 340px; height: 340px; border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--mark-2) 35%, transparent);
+  translate: -50% -50%; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .not-found-number::after { animation: zenith-orbit 46s linear infinite; }
+}
+@keyframes zenith-orbit { to { rotate: 360deg; } }
+@supports (-webkit-background-clip: text) {
+  .not-found-number b {
+    background: linear-gradient(100deg, #f7efdb, var(--mark-2), var(--mark), #f7efdb);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .not-found-number b { animation: zenith-shift 7s ease-in-out infinite alternate; }
+}
+@keyframes zenith-shift { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+.not-found-hint { margin-top: 1.4rem; color: #b9ac97; font-size: .95rem; }
+.not-found-hint kbd {
+  border-color: rgba(247,242,233,.35); color: #f7efdb;
+  background: rgba(247,242,233,.08); border-radius: 6px; padding: .12rem .45rem;
+}
+.not-found-books { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.2rem; }
+.not-found-books a { width: 104px; color: inherit; text-decoration: none; transition: transform .35s var(--ease); }
+.not-found-books a:hover { transform: translateY(-5px) rotate(-1.5deg); }
+.not-found-books img {
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px;
+  border: 1px solid var(--rule); box-shadow: 0 18px 36px -14px rgba(0,0,0,.7);
+}
+.not-found-books span { display: block; margin-top: .5rem; font-size: .8rem; line-height: 1.3; color: #ddd0c1; }
+
+/* ---- 15. legal, footer, palette, quotes: the quiet surfaces ---- */
+.legal-toc {
+  background: color-mix(in srgb, var(--paper-2) 72%, transparent);
+  border: 1px solid var(--rule); border-radius: 16px;
+  padding: 1.2rem 1.3rem;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.legal-toc a { transition: color .3s, padding-left .3s var(--ease); }
+.legal-toc a:hover { color: var(--mark-2); padding-left: .35rem; }
+.legal-content .callout {
+  border: 1px solid var(--rule); border-left: 3px solid var(--mark-2); border-radius: 14px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--mark-2) 9%, transparent), color-mix(in srgb, var(--paper-2) 90%, transparent));
+  padding: 1.1rem 1.3rem;
+}
+.legal-hero .upd {
+  display: inline-flex; border: 1px solid var(--rule); border-radius: 999px;
+  padding: .35rem .8rem; background: var(--field);
+}
+.colo-time { color: var(--mark-2); }
+.colo-markets a { display: inline-block; transition: color .3s, border-color .3s, transform .3s var(--ease); }
+.colo-markets a:hover { color: var(--mark-2); transform: translateY(-2px); }
+@supports (-webkit-background-clip: text) {
+  .colophon-wordmark:hover {
+    background: linear-gradient(92deg, var(--ink), var(--mark-2), var(--mark));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.cmdk-row { transition: transform .25s var(--ease), background .25s; }
+.cmdk-row:hover, .cmdk-row.on { transform: translateX(4px); }
+.quote-glyph { display: inline-block; }
+.quote-next [aria-hidden] { display: inline-block; transition: transform .5s var(--ease); }
+.quote-next:hover [aria-hidden] { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .quote-glyph { animation: zenith-bob 6s ease-in-out infinite alternate; }
+}
+@keyframes zenith-bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+/* ---- 16. brakes: touch, reduced motion, forced colours, print ---- */
+@media (hover: none), (pointer: coarse) {
+  .release:hover, .annal:hover, .threads-chapter .col:hover,
+  #order .s-step:hover, .not-found-books a:hover,
+  .book-order-links a:hover, .chap-list a:hover,
+  .series-spread:hover .spread-fan img { transform: none; }
+  #order .s-step:hover .s-step-cover { transform: none; }
+  .ord li:hover { padding-left: 0; }
+  .cmdk-row:hover, .cmdk-row.on { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-image-wrap, .cosmos-shoot, .seam-knob, .not-found-number b,
+  .not-found-number::after, .quote-glyph, .s-hero-bg img,
+  .book-series-progress b, .s-progress b { animation: none !important; }
+  .btn.solid::before, .cosmos-shoot { display: none; }
+  .annals::after, .s-track::before { transform: none !important; animation: none !important; }
+  .release, .annal, .threads-chapter .col, .ord li, .seek, .mast,
+  .book-tile .cv img, .spread-fan img, .path-book .cv, .s-step-cover,
+  .book-order-links a, .chap-list a, .cmdk-row { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .cosmos-shoot, .not-found-number::after, .path-card::before { display: none !important; }
+  .catalog-controls, .path-jump { position: static; box-shadow: none; }
+  .catalog-controls:focus-within { box-shadow: none; border-color: transparent; }
+  .author-chapter .sig, .threads-chapter .num, .book-hero-facts strong,
+  #order .s-num, .not-found-number b, .colophon-wordmark:hover {
+    background: none; color: CanvasText; -webkit-text-fill-color: CanvasText;
+  }
+  .book-series-progress b, .s-progress b { background: CanvasText; box-shadow: none; }
+  .annals::after, .s-track::before { background: CanvasText; }
+  .btn.solid::before { display: none; }
+}
+@media print {
+  .path-jump, .cosmos-shoot { display: none !important; }
+  .catalog-controls { position: static !important; }
+  .s-progress, .book-series-progress { display: none; }
+}

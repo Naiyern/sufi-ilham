@@ -60,3 +60,11 @@ Maintain at least 4.5:1 contrast for normal text and keep focus indicators disti
 - Generic startup gradients, neon pink accents, glass used as decoration rather than for functional chrome, or a wholesale framework/component-library rewrite. Light on the void must be mixed from the brand tokens (vermilion, gold, violet) at low opacity — atmosphere, not a rainbow mesh.
 - Hover-only actions, tiny icon buttons, hidden catalogue search, inaccessible modal/menu states, or motion that conceals content.
 - Autoplaying audio, remote font dependencies, stock author imagery, or claims that imply an email service when the form only opens WhatsApp.
+
+## ZENITH pass (2026-12-20) — ten times the finish
+
+- The ASTRAL night is unchanged; ZENITH spends effort on the last mile of every surface. Numbers that were static now count up (`data-count`, existing counter code) on the hero stats and Cosmos figures; filter chips carry live catalogue counts; book facts gain a reading-time estimate and series books a "Book N of M" progress bar.
+- Catalogue controls and the Discover path-jump stick under the pill masthead as glass instrument bars (desktop/tablet only; static on phones). Series steps wear their covers and the reading-order rail fills with scroll (`animation-timeline: view()` with a static fallback).
+- Atmosphere details at low amplitude: Cosmos shooting stars, breathing hero halo, seam-knob pulse, ghost path numerals, 404 orbit ring and flowing numeral gradient, button sheen sweeps, spec diamonds.
+- Reader: chrome hides on scroll down / returns on scroll up (focus-within always reveals), a "~N min left" chip, `+`/`-` font keys and `f` chrome toggle, LTR drop cap.
+- Colophon shows the author's live time (Asia/Kolkata). Every addition is additive markup/CSS/JS with reduced-motion, forced-colors, print and touch brakes; no-JS keeps the server-rendered final values.
