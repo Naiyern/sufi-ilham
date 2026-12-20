@@ -6,7 +6,7 @@ This is the visual source of truth for the author website. It combines the proje
 
 - **Purpose:** an author-led home for philosophy, romance, myth, suspense, and the complete book catalogue.
 - **Voice:** thoughtful, literary, human, clear; confident without sounding like a SaaS product.
-- **Visual idea:** a printed literary journal brought to the web—strong type, generous breathing room, real author/book imagery, quiet rules, and one restrained accent at a time. The cinematic layer is a sequence of full-page editorial scenes, not a film-promo template.
+- **Visual idea:** a printed literary journal brought to the web—strong type, generous breathing room, real author/book imagery, quiet rules, and one restrained accent at a time. The cinematic layer is a sequence of full-page editorial scenes, not a film-promo template. The FUTURELIGHT pass (2026-12-20, owner-directed) extends the same identity forward: dark stages carry low-opacity aurora light mixed from the brand tokens, chrome uses gradient hairlines and glass only where it is functional (masthead, floating note and buy bar, dialogs), and large numerals take a cast-metal finish — atmosphere and precision, never a second palette.
 - **Primary journey:** meet the author → discover the latest book → search and browse the archive.
 - **Cinematic treatment:** structure the home page as distinct scenes: an opening frame, a cover-art spotlight, a contact-sheet archive, accent-graded series worlds, a documentary author portrait, and a closing intertitle. Use the author's real photography and verified book art; reserve vermilion and antique gold for light, rules, and scene markers. Keep text planes high-contrast and covers legible.
 
@@ -57,6 +57,6 @@ Maintain at least 4.5:1 contrast for normal text and keep focus indicators disti
 
 ## Avoid
 
-- Generic startup gradients, neon pink accents, decorative glass cards, or a wholesale framework/component-library rewrite.
+- Generic startup gradients, neon pink accents, glass used as decoration rather than for functional chrome, or a wholesale framework/component-library rewrite. Aurora washes on dark stages must be mixed from the brand tokens at low opacity — atmosphere, not a rainbow mesh.
 - Hover-only actions, tiny icon buttons, hidden catalogue search, inaccessible modal/menu states, or motion that conceals content.
 - Autoplaying audio, remote font dependencies, stock author imagery, or claims that imply an email service when the form only opens WhatsApp.
