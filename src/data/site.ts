@@ -20,7 +20,7 @@ export type Book = {
   paperback?: string;
   seriesUrl?: string;
   comingSoon?: boolean;
-  series?: 'maple' | 'tithe' | 'carto' | 'song' | 'nine-hours';
+  series?: 'maple' | 'tithe' | 'carto' | 'song' | 'nine-hours' | 'raven-ridge';
   order?: number;
   genre?: string;
   ku?: boolean;
@@ -124,6 +124,17 @@ export const series: Series[] = [
     accent: '#d8b45e',
     note:
       'No grim darkness — light, music, philosophy and a love that proves the mind cannot contain the infinite. All three books are complete and included in Kindle Unlimited.',
+  },
+  {
+    id: 'raven-ridge',
+    name: 'The Raven Ridge Pack',
+    tagline: 'Three books. One pack. One bond that cannot break.',
+    hook: 'She came for a photograph. She stayed for the pack.',
+    lede:
+      'In Silver Creek, Colorado, photographer Lila Vance came to photograph a mystery wolf — and found her fated mate, Alpha Kaelan Blackwood, a pack rebuilding after tragedy, and an old prophecy that says the moon-born will be the end of the packs.',
+    accent: '#7a5fb5',
+    note:
+      'Fated mates. A possessive alpha. A moon-born heroine. Rescue missions, forced proximity and found family — Books 1 and 3 are included in Kindle Unlimited, and every book ends happily.',
   },
 ];
 
@@ -304,6 +315,11 @@ export const journey = [
     date: '5 Nov 2026',
     title: 'More Than a Symbol',
     text: 'Four fictional lives across four cities, intertwined with social reflection on women, belief, dignity and the right to choose.',
+  },
+  {
+    date: '17 Dec 2026',
+    title: "Moon's Legacy",
+    text: 'The Raven Ridge Pack trilogy reaches its finale: Nova Blackwood, the Obsidian Conclave, and a choice that could break the packs apart — or change them forever.',
   },
 ];
 
