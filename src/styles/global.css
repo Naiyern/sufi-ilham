@@ -5984,3 +5984,214 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-3) 5
   }
 }
 @media print { .grain { display: none !important; } }
+
+/* =========================================================
+   ASTRAL PASS — the whole site, re-lit as one night
+   (2026-12-20, owner-directed: "totally new website")
+   The token NAMES are unchanged — --paper, --ink, --rule,
+   --mark — but every value now belongs to deep space, so
+   the entire archive (catalogue, legal, contact, chrome)
+   is re-mixed inside the void through its own variables.
+   On top of the flip: a starfield + nebula sky fixed behind
+   every page, a floating glass-pill masthead, a full-viewport
+   hero whose portrait dissolves into the dark, dark-glass
+   artifact cards, and the light-theme literals the flip
+   exposes (scrims, the next-chapter band, the discovery
+   slab) re-pointed at the night. Content, behaviour and
+   reading order are untouched.
+   ========================================================= */
+
+/* ---- 1. the night palette ---- */
+:root {
+  color-scheme: dark;
+  --paper: #08080f;
+  --paper-2: #10101d;
+  --paper-3: #1b1b2e;
+  --ink: #f2ecdd;
+  --ink-2: #cdc5b4;
+  --ink-3: #9d97a9;
+  --rule: rgba(242, 236, 221, .16);
+  --rule-2: rgba(242, 236, 221, .34);
+  --mark: #ff6f52;
+  --mark-2: #e2b557;
+  --mark-deep: #d9ab55;
+  --field: rgba(242, 236, 221, .06);
+  --stage-ink: #050509;
+  --stage-clay: #d9c9a8;
+  --stage-ember: #d96a4a;
+}
+/* the old stage scopes declared their own near-blacks; deepen them all
+   to the same floor so no rectangle edge shows against the page */
+.editorial-hero.cover, .cinema-reel, .book-hero, .s-hero, .correspondence-chapter {
+  --bg: #050509;
+  --paper: #050509;
+}
+
+/* ---- 2. the sky: stars over nebula, behind everything ---- */
+body::before {
+  opacity: 1;
+  mix-blend-mode: normal;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(255, 250, 235, .9) 50%, transparent 52%),
+    radial-gradient(1px 1px at 128px 88px, rgba(255, 250, 235, .55) 50%, transparent 52%),
+    radial-gradient(1px 1px at 68px 148px, rgba(190, 205, 255, .65) 50%, transparent 52%),
+    radial-gradient(2px 2px at 158px 176px, rgba(255, 240, 200, .75) 50%, transparent 54%),
+    radial-gradient(70% 55% at 88% -10%, rgba(255, 111, 82, .10), transparent 60%),
+    radial-gradient(60% 50% at -10% 105%, rgba(226, 181, 87, .08), transparent 60%),
+    radial-gradient(50% 42% at 45% 115%, rgba(141, 107, 214, .09), transparent 62%);
+  background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, auto, auto, auto;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before { animation: astral-sky-breathe 9s ease-in-out infinite alternate; }
+}
+@keyframes astral-sky-breathe { from { opacity: .82; } to { opacity: 1; } }
+
+/* ---- 3. the masthead becomes a floating instrument pill ---- */
+.mast {
+  inset: .8rem .8rem auto;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: .5rem clamp(.9rem, 2vw, 1.4rem);
+}
+.mast::before {
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--paper) 74%, transparent);
+}
+body.discover-page .mast::before,
+body.home-page .mast::before,
+body.book-page .mast::before,
+body.series-page .mast::before,
+body.contact-page .mast::before,
+body.legal-page .mast::before {
+  background: color-mix(in srgb, #050509 84%, transparent);
+  border-radius: inherit;
+}
+.mast.stuck {
+  box-shadow: 0 20px 54px -22px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(242, 236, 221, .08);
+}
+@media (max-width: 640px) {
+  .mast { inset: .5rem .5rem auto; padding-inline: .7rem; }
+}
+
+/* ---- 4. the hero: a full night, the portrait dissolving into it ---- */
+.editorial-hero.cover {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero-image-wrap {
+  background: transparent;
+  overflow: visible;
+  box-shadow: 0 0 130px -28px rgba(226, 181, 87, .4);
+}
+.hero-image-wrap img {
+  -webkit-mask-image: radial-gradient(115% 92% at 50% 38%, #000 60%, transparent 97%);
+  mask-image: radial-gradient(115% 92% at 50% 38%, #000 60%, transparent 97%);
+}
+.hero-stats {
+  background: color-mix(in srgb, var(--paper-2) 78%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 1.4rem clamp(1.2rem, 3vw, 2.2rem);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(242, 236, 221, .08);
+}
+@media (min-width: 1024px) {
+  .hero-copy { position: relative; z-index: 3; margin-right: -7rem; }
+  .hero-visual { z-index: 1; }
+  .hero-copy h1 { text-shadow: 0 6px 44px rgba(5, 5, 9, .6); }
+  .hero-note { left: -15%; bottom: 2.4rem; }
+}
+
+/* ---- 5. catalogue artifact cards, lit display trays ---- */
+.book-tile {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper-2) 92%, transparent), color-mix(in srgb, var(--paper) 98%, transparent));
+  border-radius: 16px;
+}
+.book-tile:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper-3) 55%, transparent), color-mix(in srgb, var(--paper-2) 92%, transparent));
+}
+.book-tile::before { border-radius: 16px 16px 0 0; }
+.book-tile-cover {
+  border-radius: 10px;
+  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--mark-2) 12%, transparent), var(--paper-3) 72%);
+}
+
+/* ---- 6. series gates, book titles, the star-chart annals ---- */
+@supports (-webkit-background-clip: text) {
+  .series-spread h2 {
+    background: linear-gradient(92deg, var(--fg) 32%, color-mix(in srgb, var(--accent) 72%, #ffffff) 80%, var(--fg));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .book-hero-copy h1 {
+    background: linear-gradient(180deg, #f7efdb 0%, #e6d5ae 62%, color-mix(in srgb, var(--mark-2) 60%, #f7efdb) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .book-hero-copy h1 * { color: transparent; }
+}
+#order .s-track { box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--accent) 60%, transparent); }
+.annals { position: relative; }
+.annals::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mark-2) 55%, transparent), color-mix(in srgb, var(--mark) 55%, transparent), transparent);
+}
+.threads-chapter .col { position: relative; padding-top: 1.5rem; }
+.threads-chapter .col::before {
+  content: '';
+  position: absolute;
+  top: -4px; left: 0;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--mark-2);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--mark-2) 70%, transparent);
+}
+
+/* ---- 7. the light slabs join the night ---- */
+.home-discovery {
+  background-color: #0b0b15;
+  background-image: radial-gradient(60% 80% at 90% 0%, rgba(226, 181, 87, .10), transparent 55%);
+  color: var(--ink);
+}
+.next-chapter {
+  background-color: #0c0c17;
+  background-image:
+    radial-gradient(70% 90% at 88% 0%, rgba(255, 111, 82, .13), transparent 55%),
+    radial-gradient(55% 70% at 0% 110%, rgba(226, 181, 87, .10), transparent 55%);
+  color: var(--ink);
+}
+.next-chapter::before { background: radial-gradient(ellipse at 90% 20%, rgba(255, 247, 233, .14), transparent 50%); }
+.next-chapter-label { color: var(--mark-2); }
+.next-chapter h2 em { color: var(--mark); }
+.next-chapter-copy p { color: var(--ink-2); }
+.next-chapter-actions { border-top-color: var(--rule-2); }
+
+/* ---- 8. scrims that assumed a light ink ---- */
+.modal { background: rgba(4, 4, 10, .66); }
+.cmdk { background: rgba(4, 4, 10, .58); }
+
+/* ---- 9. brakes ---- */
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+@media (forced-colors: active) {
+  body::before { display: none; }
+  .series-spread h2, .book-hero-copy h1, .book-hero-copy h1 * {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+@media print {
+  body::before, .grain { display: none !important; }
+  html, body { background: #fff !important; }
+}

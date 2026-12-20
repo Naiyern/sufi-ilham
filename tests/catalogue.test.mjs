@@ -516,15 +516,17 @@ test('the books hold up in print and in the palette', () => {
   assert.match(stylesheet, /\.cmdk-row img \{[^}]*rotateY\(11deg\)/);
   assert.doesNotMatch(stylesheet, /\.cmdk-row img \{[^}]*rotateY\(-/);
 
-  // meta text has to clear AA on every tinted surface it sits on
-  const ink3 = stylesheet.match(/--ink-3: (#[0-9a-f]{6})/i)?.[1];
+  // meta text has to clear AA on every tinted surface it sits on. The
+  // stylesheet is layered passes, so the LAST declaration of a token is
+  // the one the cascade actually uses.
+  const lastToken = (name) => tokens(name).at(-1);
+  const ink3 = lastToken('ink-3');
   assert.ok(ink3, 'missing --ink-3 token');
-  // dark scopes (book hero, colophon, the intent hero) re-declare --paper as
-  // ink; only the light stock has to carry dark metadata text
-  const lightSurfaces = [...new Set(tokens('paper').concat(tokens('paper-2')))]
-    .filter((hex) => luminance(hex) > 0.3);
-  assert.ok(lightSurfaces.length >= 2, 'expected a paper and a paper-2 surface');
-  for (const surface of lightSurfaces) {
+  // the site is one dark stock now: the final paper/paper-2/paper-3 and
+  // stage-ink values are the surfaces metadata text actually sits on
+  const surfaces = [...new Set([lastToken('paper'), lastToken('paper-2'), lastToken('paper-3'), lastToken('stage-ink')].filter(Boolean))];
+  assert.ok(surfaces.length >= 2, 'expected paper surfaces to check');
+  for (const surface of surfaces) {
     assert.ok(contrast(ink3, surface) >= 4.5, `--ink-3 fails AA on ${surface} (${contrast(ink3, surface).toFixed(2)})`);
   }
 
@@ -679,12 +681,12 @@ test('the site has one fixed appearance', () => {
   assert.doesNotMatch(builtHtml, /localStorage\.getItem\('theme'\)/);
 
   // one palette, declared once, and a native colour scheme that matches it
-  assert.match(stylesheet, /:root \{ color-scheme: light; \}/);
+  assert.match(stylesheet, /color-scheme: dark/);
   assert.doesNotMatch(stylesheet, /data-theme/);
   assert.doesNotMatch(stylesheet, /prefers-color-scheme/);
 
   // the browser chrome still answers to the page it frames
-  assert.match(builtHtml, /<meta name="theme-color" id="themeColor" content="#191713">/);
+  assert.match(builtHtml, /<meta name="theme-color" id="themeColor" content="#07070d">/);
 });
 
 test('cross-angle detail: button stacking, focus, native chrome, forced colours, print, landscape, wide', () => {
@@ -695,7 +697,7 @@ test('cross-angle detail: button stacking, focus, native chrome, forced colours,
   assert.match(stylesheet, /a:focus-visible,[\s\S]{0,260}outline: 2px solid currentColor/);
 
   // native widgets and the scrollbar gutter match the one palette
-  assert.match(stylesheet, /:root \{ color-scheme: light; \}/);
+  assert.match(stylesheet, /color-scheme: dark/);
   assert.match(stylesheet, /html \{ scrollbar-gutter: stable; \}/);
 
   // small gold text has an ink-weight variant

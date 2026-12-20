@@ -99,7 +99,7 @@ not the Astro source tree alone.
   selected Amazon destination in a new tab.
 - **Accessible interactions** — responsive navigation, command palette (`/` or `Cmd/Ctrl+K`),
   dialog focus handling, visible keyboard focus, large mobile targets and reduced-motion support.
-- **Preferences that respect visitors** — warm paper/ink/vermilion styling, optional dark theme,
+- **Preferences that respect visitors** — deep-space astral styling (void stock, starlight ink, vermilion and gold light),
   and an ambient soundtrack that starts only after an explicit opt-in. The choice is remembered.
 - **Static-site essentials** — generated metadata and structured data, RSS, sitemap, a styled 404,
   web manifest, and content that remains readable when JavaScript is unavailable.

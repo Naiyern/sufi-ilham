@@ -6,7 +6,7 @@ This is the visual source of truth for the author website. It combines the proje
 
 - **Purpose:** an author-led home for philosophy, romance, myth, suspense, and the complete book catalogue.
 - **Voice:** thoughtful, literary, human, clear; confident without sounding like a SaaS product.
-- **Visual idea:** a printed literary journal brought to the web—strong type, generous breathing room, real author/book imagery, quiet rules, and one restrained accent at a time. The cinematic layer is a sequence of full-page editorial scenes, not a film-promo template. The FUTURELIGHT pass (2026-12-20, owner-directed) extends the same identity forward: dark stages carry low-opacity aurora light mixed from the brand tokens, chrome uses gradient hairlines and glass only where it is functional (masthead, floating note and buy bar, dialogs), and large numerals take a cast-metal finish — atmosphere and precision, never a second palette.
+- **Visual idea:** a deep-space observatory for a literary archive — the whole site is one continuous night (void stock, starfield, nebula light, film grain) with strong serif display type, real author/book imagery, and vermilion/gold light reserved for rules, markers and glows. The cinematic layer is a sequence of full-bleed editorial scenes: a floating glass-pill masthead, a full-viewport aurora hero whose portrait dissolves into the void, focus-pull page cuts with flying book covers, scroll-linked parallax, and dark glass componentry throughout. The FUTURELIGHT and CINEMASCAPE passes (2026-12-20, owner-directed) built the chrome, grain and motion this rests on; the ASTRAL pass (2026-12-20) redefined the tokens so the entire archive — paper, ink, rules — is mixed inside the night rather than printed on it.
 - **Primary journey:** meet the author → discover the latest book → search and browse the archive.
 - **Cinematic treatment:** structure the home page as distinct scenes: an opening frame, a cover-art spotlight, a contact-sheet archive, accent-graded series worlds, a documentary author portrait, and a closing intertitle. Use the author's real photography and verified book art; reserve vermilion and antique gold for light, rules, and scene markers. Keep text planes high-contrast and covers legible.
 
@@ -16,14 +16,14 @@ Use the CSS custom properties in `src/styles/global.css`; do not scatter new col
 
 | Role | Light | Dark | Token |
 |---|---|---|---|
-| Paper / page | `#f3f0e9` | `#0e0e0c` | `--paper` |
-| Raised paper | `#eae6dc` | `#161613` | `--paper-2` |
-| Soft surface | `#ded9cc` | `#1e1e1a` | `--paper-3` |
-| Primary ink | `#16150f` | `#ece7db` | `--ink` |
-| Supporting ink | `#3a382e` | `#b6b1a3` | `--ink-2` |
-| Quiet text | `#6d6a5c` | `#85806f` | `--ink-3` |
-| Editorial accent | `#8c2f1d` | `#d4573c` | `--mark` |
-| Antique gold | `#9a7420` | `#d9b45e` | `--mark-2` |
+| Paper / page (void) | `#08080f` | — | `--paper` |
+| Raised surface | `#10101d` | — | `--paper-2` |
+| Soft surface | `#1b1b2e` | — | `--paper-3` |
+| Primary ink (starlight) | `#f2ecdd` | — | `--ink` |
+| Supporting ink | `#cdc5b4` | — | `--ink-2` |
+| Quiet text | `#9d97a9` | — | `--ink-3` |
+| Editorial accent (vermilion) | `#ff6f52` | — | `--mark` |
+| Antique gold | `#e2b557` | — | `--mark-2` |
 
 Maintain at least 4.5:1 contrast for normal text and keep focus indicators distinct from borders and decorative rules.
 
@@ -57,6 +57,6 @@ Maintain at least 4.5:1 contrast for normal text and keep focus indicators disti
 
 ## Avoid
 
-- Generic startup gradients, neon pink accents, glass used as decoration rather than for functional chrome, or a wholesale framework/component-library rewrite. Aurora washes on dark stages must be mixed from the brand tokens at low opacity — atmosphere, not a rainbow mesh.
+- Generic startup gradients, neon pink accents, glass used as decoration rather than for functional chrome, or a wholesale framework/component-library rewrite. Light on the void must be mixed from the brand tokens (vermilion, gold, violet) at low opacity — atmosphere, not a rainbow mesh.
 - Hover-only actions, tiny icon buttons, hidden catalogue search, inaccessible modal/menu states, or motion that conceals content.
 - Autoplaying audio, remote font dependencies, stock author imagery, or claims that imply an email service when the form only opens WhatsApp.
