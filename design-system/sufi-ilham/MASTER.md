@@ -68,3 +68,13 @@ Maintain at least 4.5:1 contrast for normal text and keep focus indicators disti
 - Atmosphere details at low amplitude: Cosmos shooting stars, breathing hero halo, seam-knob pulse, ghost path numerals, 404 orbit ring and flowing numeral gradient, button sheen sweeps, spec diamonds.
 - Reader: chrome hides on scroll down / returns on scroll up (focus-within always reveals), a "~N min left" chip, `+`/`-` font keys and `f` chrome toggle, LTR drop cap.
 - Colophon shows the author's live time (Asia/Kolkata). Every addition is additive markup/CSS/JS with reduced-motion, forced-colors, print and touch brakes; no-JS keeps the server-rendered final values.
+
+## ORBIT pass (2026-12-20) — animated, smoother, futuristic
+
+- **Aurora ribbons** (screen-blended, blur-free gradients) drift over the home and Discover heroes; the hero aurora also parallaxes against scroll.
+- **Constellation threads** link each Cosmos star to its nearest neighbour (deterministic, seeded) and fade in with scroll (`animation-timeline: view()`, static fallback).
+- **Accent meteors** streak book and series heroes in each series' own accent colour; sparse cycles with negative delays, invisible under reduced motion.
+- **Orbital instrument ring** around the hero portrait: tick-mark conic ring + dashed inner ring + a glowing satellite that completes one revolution per 48s.
+- **Comet progress**: the scroll rule gains a glowing head; the masthead pill carries a live `000%` readout; the colophon reports the visitor's detected Amazon store.
+- **Velocity-aware parallax** in `live.ts`: layers surge with smoothed scroll velocity and settle (self-stopping loop); reveals gain a whisper of overshoot spring; 3D covers gain a holographic foil layer that sweeps with the pointer (`.b3d-sheen`).
+- **HUD brackets** appear on release-card corners on hover; sticky catalogue/path bars gain a glass refraction edge. All decorative layers hide under forced-colors/print; reduced-motion keeps static, pretty surfaces.

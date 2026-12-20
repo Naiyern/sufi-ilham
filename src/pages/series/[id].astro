@@ -29,6 +29,7 @@ const heroImg = hero && !hero.img.startsWith('data:') ? coverUrl(hero.img, site.
   jsonld={ld ? [ld] : []}
 >
   <section class="s-hero" style={`--accent:${s.accent}`}>
+    <div class="hero-meteors" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="s-hero-bg" aria-hidden="true">
       {out.slice(0, 5).map((b, i) => (
         <img

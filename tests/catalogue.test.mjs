@@ -1940,3 +1940,41 @@ test('LIVE: motion answers the hand — spotlight, magnetics, parallax, inertia'
   assert.ok(seriesPage.window.document.querySelector('.s-hero-in[data-parallax]'), 'series hero parallaxes');
   close(seriesPage);
 });
+
+test('ORBIT: aurora, constellation, meteors, comet and HUD readouts', () => {
+  const read = (route) => new JSDOM(readFileSync(join(projectRoot, 'dist', route, 'index.html'), 'utf8'));
+  assert.match(stylesheet, /ORBIT PASS/);
+  assert.match(stylesheet, /live-aurora-a/);
+  assert.match(stylesheet, /live-meteor/);
+  assert.match(stylesheet, /\.cosmos-lines line/);
+  assert.match(stylesheet, /118deg/, 'holographic foil sweeps the covers');
+  assert.match(stylesheet, /\.progress::after/, 'comet head rides the progress rule');
+  assert.match(stylesheet, /\.release::before/, 'HUD corner brackets on release cards');
+
+  const live = readFileSync(join(projectRoot, 'src/scripts/live.ts'), 'utf8');
+  assert.match(live, /vel/, 'parallax reads scroll velocity');
+  assert.match(live, /data-scroll-readout/);
+  assert.match(live, /initStoreReadout/);
+
+  const home = new JSDOM(builtHtml);
+  const hd = home.window.document;
+  assert.equal(hd.querySelectorAll('.aurora i').length, 3, 'aurora carries three ribbons');
+  assert.ok(hd.querySelector('.orbit-ring .orbit-spin i'), 'orbital ring carries its satellite');
+  assert.ok(hd.querySelector('[data-scroll-readout]'), 'masthead readout present');
+  const threads = hd.querySelectorAll('.cosmos-lines line').length;
+  assert.ok(threads > 0 && threads <= 16, `constellation threads drawn (${threads})`);
+  assert.ok(hd.querySelector('[data-store-readout]'), 'colophon reports the store');
+  close(home);
+
+  const book = read('books/moons-legacy');
+  assert.equal(book.window.document.querySelectorAll('.hero-meteors i').length, 3, 'book sky carries meteors');
+  close(book);
+
+  const seriesPage = read('series/raven-ridge');
+  assert.equal(seriesPage.window.document.querySelectorAll('.hero-meteors i').length, 3, 'series sky carries meteors');
+  close(seriesPage);
+
+  const discover = read('discover');
+  assert.equal(discover.window.document.querySelectorAll('.aurora i').length, 3, 'discover hero has aurora too');
+  close(discover);
+});

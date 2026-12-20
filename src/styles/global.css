@@ -6772,3 +6772,198 @@ body::before { scale: 1.06; }
   .hero-motes, .cursor-glow { display: none !important; }
   html.js .reveal { filter: none !important; }
 }
+
+/* =========================================================
+   ORBIT PASS — animated, smoother, futuristic (2026-12-20)
+   Aurora ribbons over the heroes, constellation threads in
+   the Cosmos, accent-coloured meteors on book/series skies,
+   an instrument ring around the portrait, a comet riding the
+   progress rule, holographic foil on the 3D covers, HUD corner
+   brackets and glass refraction — plus scroll-velocity surge
+   in live.ts. Decorative only; brakes at the foot of the pass.
+   ========================================================= */
+
+/* ---- 1. aurora ribbons over the heroes ---- */
+.editorial-hero .wrap, .discover-hero .wrap { position: relative; z-index: 2; }
+.book-hero, .s-hero { position: relative; }
+.aurora {
+  position: absolute; inset: 0; overflow: hidden;
+  pointer-events: none; z-index: 1;
+}
+.aurora i {
+  position: absolute; display: block; border-radius: 50%;
+  mix-blend-mode: screen; will-change: transform;
+}
+.aurora i:nth-child(1) {
+  width: 72%; height: 36%; top: -8%; left: 6%;
+  background: radial-gradient(58% 100% at 50% 50%, rgba(255,111,82,.34), rgba(255,111,82,.10) 52%, transparent 74%);
+}
+.aurora i:nth-child(2) {
+  width: 64%; height: 30%; top: 2%; left: 30%;
+  background: radial-gradient(58% 100% at 50% 50%, rgba(226,181,87,.30), rgba(226,181,87,.08) 52%, transparent 74%);
+}
+.aurora i:nth-child(3) {
+  width: 56%; height: 28%; top: 14%; left: -8%;
+  background: radial-gradient(58% 100% at 50% 50%, rgba(141,107,214,.30), rgba(141,107,214,.08) 52%, transparent 74%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora i:nth-child(1) { animation: live-aurora-a 17s ease-in-out infinite alternate; }
+  .aurora i:nth-child(2) { animation: live-aurora-b 23s ease-in-out infinite alternate; }
+  .aurora i:nth-child(3) { animation: live-aurora-a 29s ease-in-out infinite alternate-reverse; }
+}
+@keyframes live-aurora-a {
+  from { transform: translate3d(-4%,0,0) skewX(-7deg) scaleY(1); }
+  to   { transform: translate3d(6%,3%,0) skewX(5deg) scaleY(1.18); }
+}
+@keyframes live-aurora-b {
+  from { transform: translate3d(5%,2%,0) skewX(6deg) scaleY(1.12); }
+  to   { transform: translate3d(-5%,0,0) skewX(-5deg) scaleY(.94); }
+}
+
+/* ---- 2. the orbital instrument ring around the portrait ---- */
+.orbit-ring {
+  position: absolute; top: 42%; left: 50%;
+  translate: -50% -50%;
+  width: min(560px, 118%); aspect-ratio: 1;
+  z-index: 2; pointer-events: none;
+}
+.orbit-ring::before {
+  content: ''; position: absolute; inset: 7%; border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--mark-2) 30%, transparent);
+}
+.orbit-spin { position: absolute; inset: 0; }
+.orbit-spin::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--mark-2) 55%, transparent) 0deg 1.5deg, transparent 1.5deg 12deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+}
+.orbit-spin i {
+  position: absolute; top: 0; left: 50%;
+  width: 9px; height: 9px; border-radius: 50%;
+  translate: -50% -50%;
+  background: #ffe9b8;
+  box-shadow: 0 0 16px 4px rgba(226,181,87,.65);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-spin { animation: live-orbit 48s linear infinite; }
+}
+@keyframes live-orbit { to { transform: rotate(360deg); } }
+@media (max-width: 640px) { .orbit-ring { opacity: .75; } }
+
+/* ---- 3. constellation threads fade in as the sky arrives ---- */
+.cosmos-lines {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; opacity: .5;
+}
+.cosmos-lines line {
+  stroke: color-mix(in srgb, var(--mark-2) 42%, transparent);
+  stroke-width: .14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cosmos-lines { animation: live-lines linear both; animation-timeline: view(); animation-range: entry 0% entry 72%; }
+  }
+}
+@keyframes live-lines { from { opacity: 0; } to { opacity: .85; } }
+
+/* ---- 4. meteors in the series accent ---- */
+.hero-meteors {
+  position: absolute; inset: 0; overflow: hidden;
+  pointer-events: none; z-index: 1;
+}
+.hero-meteors i {
+  position: absolute; display: block;
+  width: 130px; height: 2px; border-radius: 99px; opacity: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #e2b557) 85%, #ffffff), transparent);
+}
+.hero-meteors i:nth-child(1) { left: 76%; top: 6%; }
+.hero-meteors i:nth-child(2) { left: 58%; top: 16%; width: 92px; }
+.hero-meteors i:nth-child(3) { left: 86%; top: 21%; width: 70px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-meteors i:nth-child(1) { animation: live-meteor 11s linear infinite; animation-delay: -2s; }
+  .hero-meteors i:nth-child(2) { animation: live-meteor 17s linear infinite; animation-delay: -8s; }
+  .hero-meteors i:nth-child(3) { animation: live-meteor 23s linear infinite; animation-delay: -14s; }
+}
+@keyframes live-meteor {
+  0%   { opacity: 0; transform: translate3d(0,0,0) rotate(-24deg); }
+  6%   { opacity: .95; }
+  20%  { opacity: 0; transform: translate3d(-32vw, 15vh, 0) rotate(-24deg); }
+  100% { opacity: 0; transform: translate3d(-32vw, 15vh, 0) rotate(-24deg); }
+}
+
+/* ---- 5. the comet head and the masthead readout ---- */
+.progress {
+  height: 3px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mark-2) 65%, transparent), var(--mark));
+  box-shadow: 0 0 14px rgba(255,111,82,.45);
+}
+.progress::after {
+  content: ''; position: absolute; top: 50%; right: 0;
+  width: 10px; height: 10px; translate: 50% -50%;
+  border-radius: 50%; background: #fff3d6;
+  box-shadow: 0 0 16px 5px rgba(226,181,87,.6);
+}
+.mast-readout {
+  font: .6rem var(--mono); letter-spacing: .14em;
+  color: var(--mark-2); background: var(--field);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: .3rem .6rem; font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1023px) { .mast-readout { display: none; } }
+
+/* ---- 6. reveals settle with a whisper of overshoot ---- */
+html.js .reveal {
+  transition: opacity .5s var(--ease-out) var(--d, 0ms), transform .65s cubic-bezier(.22, 1.25, .36, 1) var(--d, 0ms), filter .5s var(--ease-out) var(--d, 0ms);
+}
+
+/* ---- 7. holographic foil sweeps the 3D covers ---- */
+.b3d-sheen {
+  background:
+    linear-gradient(118deg, transparent 32%, rgba(255,111,82,.20) 44%, rgba(226,181,87,.22) 52%, rgba(141,107,214,.20) 60%, transparent 72%),
+    radial-gradient(120% 92% at var(--gx) var(--gy), rgba(255,249,232,.26), rgba(255,249,232,.07) 38%, transparent 66%);
+  background-size: 230% 230%, 100% 100%;
+  background-position: calc(var(--gx, 26%) * -1.3) calc(var(--gy, 8%) * -1.3), 0 0;
+}
+
+/* ---- 8. HUD corner brackets on the release cards ---- */
+.release { position: relative; }
+.release::before, .release::after {
+  content: ''; position: absolute; width: 24px; height: 24px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s var(--ease), transform .45s cubic-bezier(.3, 1.35, .4, 1);
+}
+.release::before {
+  top: 12px; left: 12px; transform: translate(-4px, -4px);
+  border-top: 2px solid var(--mark-2); border-left: 2px solid var(--mark-2);
+  border-top-left-radius: 10px;
+}
+.release::after {
+  bottom: 12px; right: 12px; transform: translate(4px, 4px);
+  border-bottom: 2px solid var(--mark-2); border-right: 2px solid var(--mark-2);
+  border-bottom-right-radius: 10px;
+}
+@media (hover: hover) {
+  .release:hover::before, .release:hover::after { opacity: .9; transform: translate(0, 0); }
+}
+
+/* ---- 9. glass edges catch the light on the sticky bars ---- */
+.catalog-controls::after, .path-jump::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), transparent 26%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(0,0,0,.28);
+}
+
+/* ---- 10. brakes ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-meteors i { animation: none !important; opacity: 0 !important; }
+  .release::before, .release::after { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .aurora, .orbit-ring, .hero-meteors, .cosmos-lines { display: none !important; }
+  .progress::after { background: CanvasText; box-shadow: none; }
+}
+@media print {
+  .aurora, .orbit-ring, .hero-meteors, .mast-readout { display: none !important; }
+}

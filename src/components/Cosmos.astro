@@ -18,6 +18,21 @@ const stars = Array.from({ length: 110 }, () => ({
   duration: +(5 + random() * 7).toFixed(2),
 }));
 
+/* Constellation threads: each star linked to its nearest neighbour.
+   Deterministic from the same seeded sky, so builds never reshuffle. */
+const constellation: { x1: number; y1: number; x2: number; y2: number }[] = [];
+stars.forEach((s, i) => {
+  let best = -1;
+  let bestD = 24;
+  stars.forEach((o, j) => {
+    const d = Math.hypot(s.x - o.x, s.y - o.y);
+    if (j !== i && d < bestD) { bestD = d; best = j; }
+  });
+  if (best > i && constellation.length < 16) {
+    constellation.push({ x1: s.x, y1: s.y, x2: stars[best].x, y2: stars[best].y });
+  }
+});
+
 const years = [...new Set(published
   .map((book) => (book.published ?? '').slice(0, 4))
   .filter((year) => /^\d{4}$/.test(year)))]
@@ -38,6 +53,9 @@ const figures = [
         style={`left:${star.x}%;top:${star.y}%;width:${star.size}px;height:${star.size}px;opacity:${star.opacity};animation-delay:${star.delay}s;animation-duration:${star.duration}s`}
       />
     ))}
+    <svg class="cosmos-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {constellation.map((l) => <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />)}
+    </svg>
   </div>
   <span class="cosmos-shoot shoot-a" aria-hidden="true"></span>
   <span class="cosmos-shoot shoot-b" aria-hidden="true"></span>

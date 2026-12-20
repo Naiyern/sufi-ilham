@@ -74,6 +74,7 @@ const jsonld = [
   <div class="bp-bar" id="bpBar"></div>
   <div id="bookBody" data-book={JSON.stringify({ slug: book.slug, title: book.title, img })}>
     <header class="book-hero" style={bookHeroStyle}>
+      <div class="hero-meteors" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="wrap">
         <p class="crumb book-crumb">
           <a href={`${base}/`}>Home</a><span aria-hidden="true">/</span>
