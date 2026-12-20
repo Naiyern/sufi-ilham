@@ -7,6 +7,7 @@ import Stores from '../../components/Stores.astro';
 import Book3D from '../../components/Book3D.astro';
 import FlowBlend from '../../components/FlowBlend.astro';
 import { books, series, site, seriesBooks, type Book, coverUrl, byNewest, isNewRelease, formatPublished, metaDescription, bookStores } from '../../data/site';
+import { sanitizeHtml } from '../../data/safe-html';
 
 type Reader = { slug: string; chapters: { id: string; title: string }[]; source?: string };
 const readerFiles = import.meta.glob<Reader>('../../data/reader/*.json', { eager: true, import: 'default' });
@@ -202,7 +203,7 @@ const jsonld = [
             <ul class="specs">{(book.spec ?? []).map((item) => <li>{item}</li>)}</ul>
             {book.series && <a class="btn book-series-button" href={`${base}/series/${book.series}/`}>Explore the series <span aria-hidden="true">→</span></a>}
           </aside>
-          <article class="desc book-description reveal in" set:html={book.desc} />
+          <article class="desc book-description reveal in" set:html={sanitizeHtml(book.desc)} />
         </div>
 
         {book.free && (

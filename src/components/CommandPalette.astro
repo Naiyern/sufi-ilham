@@ -1,5 +1,6 @@
 ---
 import { books, series, coverUrl, byNewest, newReleases } from '../data/site';
+import { embedJson } from '../data/safe-html';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ordered = [...byNewest, ...books.filter((b) => b.comingSoon)];
 
@@ -47,5 +48,5 @@ const index = [
       <span><kbd>⌘</kbd><kbd>K</kbd> toggle</span>
     </div>
   </div>
-  <script type="application/json" id="cmdkData" set:html={JSON.stringify(index)}></script>
+  <script type="application/json" id="cmdkData" set:html={embedJson(index)}></script>
 </div>

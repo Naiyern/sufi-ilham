@@ -10,6 +10,7 @@ import FlowBlend from '../components/FlowBlend.astro';
 import Welcome from '../components/Welcome.astro';
 import { site } from '../data/site';
 import { resolvePortrait } from '../data/portrait';
+import { embedJson } from '../data/safe-html';
 /* The two faces that paint first: the display serif of the masthead/hero and
    the reading serif of every paragraph. Preloading them lets the browser fetch
    the woff2 while it is still parsing CSS, so the first text paint is already
@@ -26,6 +27,9 @@ interface Props {
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+/* Plausible keys data by registered domain, so it must follow the deployed
+   origin (astro.config SITE_ORIGIN), not a hardcoded former domain. */
+const plausibleDomain = (() => { try { return new URL(site.url).hostname; } catch { return 'naiyern.github.io'; } })();
 const portrait = resolvePortrait();
 const { title, description, image = `${site.url}/${portrait.rel}?v=${portrait.version}`, type = 'website', jsonld = [] } = Astro.props;
 // trailingSlash: 'always' — the served URL ends in '/', so the canonical must
@@ -74,9 +78,9 @@ const hasInkHero = pageClass !== '';
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://m.media-amazon.com" crossorigin />
     <link rel="dns-prefetch" href="https://m.media-amazon.com" />
-    {jsonld.map((j: unknown) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    {jsonld.map((j: unknown) => <script type="application/ld+json" set:html={embedJson(j)} />)}
 
-    <script is:inline>
+    <script is:inline define:vars={{ plausibleDomain }}>
       (() => {
         // One fixed appearance; the js class is what gates the reveal
         // animations and the no-script fallbacks.
@@ -91,7 +95,7 @@ const hasInkHero = pageClass !== '';
           };
           const analytics = document.createElement('script');
           analytics.defer = true;
-          analytics.dataset.domain = 'sufiilham.co.uk';
+          analytics.dataset.domain = plausibleDomain;
           analytics.src = 'https://plausible.io/js/script.outbound-links.js';
           document.head.appendChild(analytics);
         }

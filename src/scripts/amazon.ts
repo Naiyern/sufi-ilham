@@ -35,6 +35,8 @@ export function initGo() {
 
   const show = (url: string, cover: string, name: string, win: Window | null, trigger: HTMLElement) => {
     if (timer !== null) clearTimeout(timer);
+    /* A second click must not orphan the first blank tab. */
+    if (popup && win && popup !== win && !popup.closed) { try { popup.close(); } catch { /* ignore */ } }
     target = url;
     popup = win;
     returnFocus = trigger;
@@ -54,12 +56,13 @@ export function initGo() {
     cancel.focus({ preventScroll: true });
 
     timer = window.setTimeout(() => {
+      /* If there is no live popup the reader closed it (or it was blocked):
+         never navigate the current tab away as a fallback — that would
+         destroy the page they were reading without their consent. They can
+         simply click the store link again. */
       if (popup && !popup.closed) {
         try { (popup as any).opener = null; } catch { /* ignore */ }
-        try { popup.location.replace(target!); popup.focus(); }
-        catch { location.href = target!; }
-      } else {
-        location.href = target!;
+        try { popup.location.replace(target!); popup.focus(); } catch { /* reader can re-click */ }
       }
       popup = null;
       timer = null;
@@ -81,20 +84,25 @@ export function initGo() {
     const a = (me.target as HTMLElement)?.closest?.('a[href*="amazon."]') as HTMLAnchorElement | null;
     if (!a) return;
     if (me.metaKey || me.ctrlKey || me.shiftKey || me.button !== 0) return;
-    e.preventDefault();
 
+    /* Open the placeholder tab synchronously inside the click (popup
+       blockers allow that) BEFORE preventing the default navigation. If
+       the popup is blocked we return without preventDefault, so the
+       browser opens the Amazon link in a new tab as usual instead of the
+       timer later hijacking this tab. */
     let win: Window | null = null;
     try { win = window.open('', '_blank'); } catch { win = null; }
-    if (win) {
-      try {
-        (win as any).opener = null;
-        win.document.write(
-          '<!doctype html><meta charset=utf-8><title>Opening Amazon…</title>' +
-          '<body style="margin:0;background:#07070a;color:#d9b45e;font:14px/1.6 system-ui;' +
-          'display:grid;place-items:center;height:100vh">Opening Amazon…</body>',
-        );
-      } catch { /* ignore */ }
-    }
+    if (!win) return;
+    e.preventDefault();
+    try {
+      (win as any).opener = null;
+      const doc = win.document;
+      doc.title = 'Opening Amazon…';
+      doc.body.style.cssText =
+        'margin:0;background:#07070a;color:#d9b45e;font:14px/1.6 system-ui;' +
+        'display:grid;place-items:center;height:100vh';
+      doc.body.textContent = 'Opening Amazon…';
+    } catch { /* ignore — the redirect below still happens */ }
 
     const card = a.closest('[data-slug]') as HTMLElement | null;
     let cover = '';

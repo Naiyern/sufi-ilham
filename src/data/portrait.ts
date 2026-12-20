@@ -1,7 +1,9 @@
-/* Build-time only. Resolves whichever file is the current main portrait.
-   Drop any of these into public/images/ (whichever was modified most
-   recently wins) and rebuild:
-     public/images/sufi-ilham-portrait.png | .jpg | .jpeg | .webp
+/* Build-time only. Resolves the current main portrait deterministically:
+   the first existing extension in EXTS priority order wins, regardless of
+   file timestamps (git checkouts do not preserve mtimes, so "newest file
+   wins" could pick a stale variant after a clone). `replace-portrait.mjs`
+   and the upload server remove other variants, so normally exactly one
+   file exists; if several do, the ignored ones are named in a warning.
    width/height attributes are read from the real file by publicImageSize. */
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -17,19 +19,27 @@ export interface PortraitRef {
   version: string;
 }
 
-export function resolvePortrait(): PortraitRef {
-  const dir = path.join(process.cwd(), 'public', 'images');
-  let best: (PortraitRef & { mtime: number }) | null = null;
+export function portraitDir(): string {
+  return path.join(process.cwd(), 'public', 'images');
+}
+
+export function resolvePortrait(dir: string = portraitDir()): PortraitRef {
+  const found: string[] = [];
   for (const ext of EXTS) {
-    const file = path.join(dir, `sufi-ilham-portrait${ext}`);
-    try {
-      const st = fs.statSync(file);
-      if (!best || st.mtimeMs > best.mtime) {
-        best = { rel: `images/sufi-ilham-portrait${ext}`, ext, mtime: st.mtimeMs, version: createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12) };
-      }
-    } catch {
-      /* not present — try next extension */
-    }
+    if (fs.existsSync(path.join(dir, `sufi-ilham-portrait${ext}`))) found.push(ext);
   }
-  return best ?? { rel: 'images/sufi-ilham-portrait.jpg', ext: '.jpg', version: 'missing' };
+  if (found.length > 1) {
+    console.warn(
+      `[portrait] multiple portrait variants in ${dir}; using ${found[0]} (priority: ${EXTS.join(' > ')}), ignoring ${found.slice(1).join(', ')}. ` +
+      'Run node scripts/replace-portrait.mjs <photo> to keep exactly one.',
+    );
+  }
+  const ext = found[0];
+  if (!ext) return { rel: 'images/sufi-ilham-portrait.jpg', ext: '.jpg', version: 'missing' };
+  const file = path.join(dir, `sufi-ilham-portrait${ext}`);
+  return {
+    rel: `images/sufi-ilham-portrait${ext}`,
+    ext,
+    version: createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12),
+  };
 }

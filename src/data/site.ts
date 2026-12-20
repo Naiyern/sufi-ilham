@@ -1,4 +1,7 @@
 import booksRaw from './books.json';
+import { validateCatalogue } from './catalogue-schema';
+
+export { GENRES, GENRE_LABELS, LANGUAGE_NAMES, validateCatalogue } from './catalogue-schema';
 
 export type Book = {
   slug: string;
@@ -123,6 +126,11 @@ export const series: Series[] = [
       'No grim darkness — light, music, philosophy and a love that proves the mind cannot contain the infinite. All three books are complete and included in Kindle Unlimited.',
   },
 ];
+
+/* Fail the build on catalogue typos (unknown genre/series, duplicate slug
+   or series order, unreal dates, missing store links) instead of silently
+   publishing a book that matches no filter or series page. */
+validateCatalogue(books, series.map((s) => s.id));
 
 /** Structured series metadata derived from the same catalogue as the pages. */
 export function seriesStructuredData(s: Series, origin: string) {

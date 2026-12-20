@@ -10,6 +10,8 @@ import { detectMarket, initMarkets } from '../src/scripts/market.ts';
 import { initShelf, readShelf, rememberBook } from '../src/scripts/shelf.ts';
 import { initFlow } from '../src/scripts/flow.ts';
 import { initWelcome, WELCOME_NARRATION, WELCOME_STORAGE_KEY } from '../src/scripts/welcome.ts';
+import { resolvePortrait } from '../src/data/portrait.ts';
+import sharp from 'sharp';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const builtHtml = readFileSync(join(projectRoot, 'dist/index.html'), 'utf8');
@@ -1822,13 +1824,20 @@ test('small type keeps its colour when it sits on ink', () => {
   assert.match(stylesheet, /\.path-eyebrow \{ font-style: italic; color: #6b4d3f;/);
 });
 
-test('the first screen stays light', () => {
-  // the portrait is the only eager image on the page: it was 158KB, then 104KB
-  const portrait = statSync(join(projectRoot, 'public/images/sufi-ilham-portrait.jpg')).size;
-  assert.ok(portrait < 112 * 1024, `portrait should stay under 112KB, is ${Math.round(portrait / 1024)}KB`);
-  // the page keeps its own dimensions, so nothing shifts while it decodes
+test('the first screen stays light', async () => {
+  // Resolve the portrait the same way the build does, instead of assuming a
+  // .jpg: replace-portrait.mjs legitimately installs .png/.webp masters.
+  const portrait = resolvePortrait();
+  assert.notEqual(portrait.version, 'missing', 'no sufi-ilham-portrait.{png,jpg,jpeg,webp} in public/images/');
+  const portraitPath = join(projectRoot, 'public', portrait.rel);
+  const bytes = statSync(portraitPath).size;
+  assert.ok(bytes < 112 * 1024, `portrait (${portrait.rel}) should stay under 112KB, is ${Math.round(bytes / 1024)}KB`);
+  // the page keeps the image's real dimensions, so nothing shifts while it decodes
+  const meta = await sharp(portraitPath).metadata();
+  let [w, h] = [meta.width, meta.height];
+  if ((meta.orientation ?? 1) >= 5) [w, h] = [h, w];
   const page = new JSDOM(readFileSync(join(projectRoot, 'dist/index.html'), 'utf8')).window.document;
   const hero = page.querySelector('.hero-visual img, .author-main img');
-  assert.equal(hero.getAttribute('width'), '1000');
-  assert.equal(hero.getAttribute('height'), '1250');
+  assert.equal(hero.getAttribute('width'), String(w));
+  assert.equal(hero.getAttribute('height'), String(h));
 });

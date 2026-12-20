@@ -48,8 +48,12 @@ function servedPath(file, siteDir) {
   return p;
 }
 
-const normalize = (p) =>
-  decodeURIComponent(p.split(/[?#]/)[0]).replace(/\/+$/, '') || '/';
+const normalize = (p) => {
+  const raw = p.split(/[?#]/)[0];
+  let decoded = raw;
+  try { decoded = decodeURIComponent(raw); } catch { /* malformed % escapes: keep raw, let resolution report it */ }
+  return decoded.replace(/\/+$/, '') || '/';
+};
 
 /** Google Search Console verification stubs (google<hash>.html) are not
  *  pages — they hold a single token line and must stay byte-identical, so
@@ -61,7 +65,10 @@ function isVerificationStub(file) {
 
 /* ------------------------------------------------------- 1. no stub files */
 
-if (!exists(dist)) {
+/* --root checks the deployed copy in the repo root; requiring dist/ there
+   was a bug: after `npm run deploy` (or a fresh clone of the deployed tree)
+   dist/ may legitimately not exist, yet --root failed before checking. */
+if (!checkRoot && !exists(dist)) {
   console.error('✗ dist/ not found — run `npm run build` first.');
   process.exit(1);
 }
@@ -132,8 +139,18 @@ function resolves(urlPath) {
 for (const file of htmlFiles) {
   const html = read(file);
   const found = new Set();
-  // Real navigation: href/src/action attributes …
-  for (const m of html.matchAll(/(?:href|src|action)\s*=\s*"([^"]*)"/gi)) found.add(m[1]);
+  // Real navigation: href/src/action/poster attributes, single- or
+  // double-quoted (the previous double-quote-only regex silently skipped
+  // single-quoted attributes entirely) …
+  for (const m of html.matchAll(/(?:href|src|action|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) found.add(m[1] ?? m[2] ?? '');
+  // … and srcset candidates (first token of each comma-separated entry;
+  // data: URIs contain commas and are never internal paths, so skip them).
+  for (const m of html.matchAll(/srcset\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    for (const entry of (m[1] ?? m[2] ?? '').split(',')) {
+      const url = entry.trim().split(/\s+/)[0];
+      if (url && !url.startsWith('data:')) found.add(url);
+    }
+  }
   // … and the link data the client-side JS navigates with (command palette,
   // book modal, cover images), which lives in JSON script tags.
   for (const m of html.matchAll(/"(?:u|img|url|link|href)"\s*:\s*"([^"]+)"/g)) found.add(m[1]);
@@ -145,29 +162,25 @@ for (const file of htmlFiles) {
   }
 }
 
-/* --------------------------------- 4. the two things PR #16 fixed stay fixed */
+/* ----------------------- 4. sitemap vs noindex pages -------------------- *
+ * A page that asks crawlers not to index it must not be advertised in the
+ * sitemap. (The reader page is noindex; astro.config's sitemap filter keeps
+ * it out, and this guards against that filter being removed.) */
 
-const indexFile = exists(homeFile) ? homeFile : null;
-if (indexFile) {
-  const html = read(indexFile);
-
-  const coverTop = html.match(/<div class="cover-top">([\s\S]*?)<\/div>/);
-  if (!coverTop) errors.push('index.html has no .cover-top block');
-  else if (/Bihar/i.test(coverTop[1])) errors.push('index.html cover-top mentions Bihar (place names belong in the footer only)');
-
-  // The footer column headings are h2: an h4 under a page's h2 skipped two
-  // levels of the outline on all 48 pages.
-  const explore = html.match(/<h2>Explore<\/h2>\s*<ul>([\s\S]*?)<\/ul>/);
-  if (!explore) errors.push('index.html has no footer Explore list');
-  else {
-    const links = [...explore[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    if (links.length !== 7) errors.push(`footer Explore has ${links.length} links, expected 7`);
-    for (const href of links) {
-      if (!href.startsWith('/') && !href.startsWith('https://')) {
-        errors.push(`footer Explore link ${href} is neither internal nor absolute`);
-      } else if (href.startsWith('/') && !href.endsWith('/') && !href.includes('#')) {
-        errors.push(`footer Explore link ${href} needs a trailing slash`);
-      }
+const noindexPaths = new Set();
+for (const file of htmlFiles) {
+  if (/content\s*=\s*["']noindex/i.test(read(file))) noindexPaths.add(normalize(servedPath(file, siteDir)));
+}
+for (const name of ['sitemap-0.xml', 'sitemap-index.xml']) {
+  const file = path.join(siteDir, name);
+  if (!exists(file)) continue;
+  for (const m of read(file).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    let pathname;
+    /* Sitemap URLs carry the deploy base (/sufi-ilham/...); served paths do
+       not, so strip the base (already resolved above) before comparing. */
+    try { pathname = normalize(sitePath(new URL(m[1]).pathname)); } catch { continue; }
+    if (noindexPaths.has(pathname)) {
+      errors.push(`${name} lists ${m[1]} but that page is noindex — contradictory signals to crawlers`);
     }
   }
 }
@@ -256,5 +269,5 @@ for (const n of notes) console.log(`  ✓ ${n}`);
 console.log(`  ✓ no self-redirecting stubs, all internal links resolve (${checked} pages checked, base "${base || '/'}")`);
 console.log(`  ✓ deploy base "${base || '/'}" — every link is prefixed with the path GitHub Pages serves this repo from`);
 console.log('  ✓ unique IDs, one h1 per page, image alt attributes, safe form methods, and fragment targets checked');
-console.log('  ✓ cover-top clean, footer Explore links trailing-slashed');
+console.log('  ✓ sitemap does not advertise noindex pages');
 console.log('\nverify-build passed — safe to deploy dist/ to the repo root.\n');

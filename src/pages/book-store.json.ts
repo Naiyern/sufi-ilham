@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { books, coverUrl, pdfUrl } from '../data/site';
+import { sanitizeHtml } from '../data/safe-html';
 
 /**
  * The book data the client-side modal needs, emitted as ONE cached JSON file
@@ -21,7 +22,11 @@ const store = Object.fromEntries(
       kicker: b.kicker,
       sub: b.sub,
       quote: b.quote,
-      desc: b.desc,
+      /* Sanitised here so the modal's innerHTML sink (app.ts) only ever
+         receives allowlisted markup, whoever edited books.json. */
+      desc: sanitizeHtml(b.desc),
+      /* The modal sizes its 3D book from the page count (app.ts). */
+      pages: b.pages ?? undefined,
       spec: b.spec,
       dir: b.dir,
       img: coverUrl(b.img, base),

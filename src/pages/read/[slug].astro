@@ -6,6 +6,7 @@ import '@fontsource/noto-nastaliq-urdu/700.css';
 import urdu400 from '@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2?url';
 import urdu700 from '@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-700-normal.woff2?url';
 import { books, type Book, pdfUrl, site } from '../../data/site';
+import { sanitizeHtml } from '../../data/safe-html';
 
 type Reader = {
   slug: string; title: string; author?: string; sub?: string;
@@ -277,7 +278,7 @@ const plate = (i: number) =>
             <section class="rchap" id={c.id}>
               {plate(i) && <figure class="plate"><img src={plate(i)} alt="" width="880" height="440" loading="lazy" /></figure>}
               {c.title && <h2 dir={dir}>{c.title}</h2>}
-              <div set:html={c.html} />
+              <div set:html={sanitizeHtml(c.html)} />
             </section>
           ))}
         </div>

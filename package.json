@@ -8,10 +8,13 @@
     "build": "astro build && node scripts/verify-build.mjs",
     "build:only": "astro build",
     "verify": "node scripts/verify-build.mjs",
+    "check": "astro check",
     "reader": "node scripts/pdf-to-chapters.mjs",
     "reader:darya": "node scripts/pdf-to-chapters.mjs darya-ka-aik-hissa",
-    "deploy": "npm test && rm -rf _astro && cp -r dist/. . && rm -f privacy.html terms.html contact.html dist/privacy.html dist/terms.html dist/contact.html && node scripts/verify-build.mjs --root",
-    "test": "npm run build && node --test tests/catalogue.test.mjs",
+    "sync:pdfjs": "node scripts/sync-pdfjs.mjs",
+    "upload:photo": "node scripts/upload-server.mjs",
+    "deploy": "npm test && node scripts/deploy-sync.mjs && node scripts/verify-build.mjs --root",
+    "test": "npm run build && node --test \"tests/*.test.mjs\"",
     "preview": "astro preview"
   },
   "dependencies": {
@@ -21,14 +24,18 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/noto-nastaliq-urdu": "^5.3.0",
-    "astro": "^7.3.8",
+    "astro": "^7.4.1",
     "pdfjs-dist": "^4.10.38",
     "sharp": "^0.35.4"
   },
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.0"
   },
   "devDependencies": {
-    "jsdom": "^27.2.0"
+    "@astrojs/check": "^0.9.12",
+    "@types/sanitize-html": "^2.16.2",
+    "jsdom": "^27.2.0",
+    "sanitize-html": "^2.19.0",
+    "typescript": "^6.0.3"
   }
 }

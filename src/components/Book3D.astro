@@ -19,8 +19,9 @@ interface Props {
   /** Optional monogram stamped at the foot of the spine. */
   mark?: string;
   /** Page count. Bulk is the most physical fact a book has: a 200-page book
-      and a 600-page one must not share a thickness. */
-  pages?: number;
+      and a 600-page one must not share a thickness. `null` (unpublished /
+      unknown page count in the catalogue) falls back to a default bulk. */
+  pages?: number | null;
   cls?: string;
 }
 const { title, mark = 'SI', pages, cls = '' } = Astro.props;

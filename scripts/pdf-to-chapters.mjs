@@ -50,7 +50,7 @@ async function run() {
   const doc = await pdfjs.getDocument({ data, useSystemFonts: true }).promise;
 
   const lines = [];
-  let rtlHits = 0;
+  let rtlChars = 0;
   let totalChars = 0;
 
   for (let p = 1; p <= doc.numPages; p++) {
@@ -64,7 +64,9 @@ async function run() {
       const x = it.transform[4];
       if (!byY.has(y)) byY.set(y, []);
       byY.get(y).push({ x, str: it.str, h: it.height || Math.abs(it.transform[3]) });
-      if (ARABIC.test(it.str)) rtlHits++;
+      /* Count Arabic *characters*, not items: one long Urdu line outweighs
+         many short Latin fragments (page numbers, running heads). */
+      rtlChars += it.str.match(new RegExp(ARABIC.source, 'g'))?.length ?? 0;
       totalChars += it.str.length;
     }
     // Top-to-bottom (PDF y grows upward → sort descending).
@@ -81,7 +83,7 @@ async function run() {
     lines.push({ text: '', gap: true, page: p }); // page break hint
   }
 
-  const dir = rtlHits > totalChars / 40 ? 'rtl' : 'ltr';
+  const dir = rtlChars > totalChars / 40 ? 'rtl' : 'ltr';
 
   // Median line height to spot headings.
   const heights = lines.filter((l) => l.h).map((l) => l.h).sort((a, b) => a - b);
@@ -145,7 +147,11 @@ async function run() {
   };
 
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, JSON.stringify(json, null, 2));
+  /* Write atomically: an interrupted run must not leave a truncated reader
+     JSON that the next build happily ships. */
+  const tmpPath = `${outPath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(json, null, 2));
+  fs.renameSync(tmpPath, outPath);
   const words = out.reduce((a, c) => a + c.paras.join(' ').split(/\s+/).filter(Boolean).length, 0);
   console.log(`✓ ${path.relative(root, outPath)} — ${json.chapters.length} chapter(s), ~${words} words, dir=${dir}, ${doc.numPages} pdf pages`);
   if (words < 30) {
