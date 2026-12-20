@@ -20,6 +20,20 @@ const [portraitW, portraitH] = await publicImageSize(portrait.rel, [900, 1200]);
 const [fluteW, fluteH] = await publicImageSize('images/sufi-ilham-flute.webp', [900, 900]);
 const [childW, childH] = await publicImageSize('images/sufi-ilham-childhood.webp', [760, 760]);
 
+/* Dust in the hero light: fourteen motes on a fixed seed, so the air is
+   the same on every build and nothing needs downloading to drift. */
+const heroMotes = Array.from({ length: 14 }, (_, i) => {
+  const frac = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  return {
+    left: (frac(i + 1) * 100).toFixed(2),
+    top: (frac(i + 40) * 92).toFixed(2),
+    size: (2 + frac(i + 80) * 3.2).toFixed(1),
+    duration: (9 + frac(i + 120) * 12).toFixed(1),
+    delay: (-frac(i + 160) * 18).toFixed(1),
+    opacity: (0.25 + frac(i + 200) * 0.5).toFixed(2),
+  };
+});
+
 
 const seriesOptions = [
   { id: 'all', label: 'All books' },
@@ -98,6 +112,11 @@ const jsonld = [
     style={`--cinema-still:url("${base}/images/sufi-ilham-flute.webp")`}
   >
     <span class="cinema-light-leak" aria-hidden="true"></span>
+    <div class="hero-motes" aria-hidden="true">
+      {heroMotes.map((m) => (
+        <span style={`left:${m.left}%;top:${m.top}%;width:${m.size}px;height:${m.size}px;opacity:${m.opacity};animation-duration:${m.duration}s;animation-delay:${m.delay}s`} />
+      ))}
+    </div>
     <div class="wrap">
       <div class="cover-top">
         <span>Author · Philosopher · Storyteller</span>
@@ -105,7 +124,7 @@ const jsonld = [
       </div>
 
       <div class="hero-layout">
-        <div class="hero-copy">
+        <div class="hero-copy" data-parallax="0.07">
           <p class="hero-eyebrow label mark">
             <span class="hero-eyebrow-rule" aria-hidden="true"></span>
             Stories for a more examined life
@@ -135,7 +154,7 @@ const jsonld = [
         </div>
 
         <div class="hero-visual">
-          <figure class="hero-portrait">
+          <figure class="hero-portrait" data-parallax="0.045">
             <div class="hero-image-wrap">
               <img
                 src={`${base}/${portrait.rel}?v=${portrait.version}`}

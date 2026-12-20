@@ -82,7 +82,7 @@ const jsonld = [
         </p>
 
         <div class="book-hero-grid">
-          <figure class="book-hero-art">
+          <figure class="book-hero-art" data-parallax="0.05">
             <div class="book-cover-mat" style={`view-transition-name: book-${book.slug}`}>
               <Book3D title={book.altTitle || book.title} mark={book.order ? String(book.order).padStart(2, '0') : 'SI'} pages={book.pages}>
                 {coverArt ? (

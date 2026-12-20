@@ -31,7 +31,7 @@ const figures = [
 ---
 
 <section class="cosmos" aria-labelledby="cosmos-title" id="cosmos">
-  <div class="cosmos-sky" aria-hidden="true">
+  <div class="cosmos-sky" data-parallax="-0.03" aria-hidden="true">
     {stars.map((star) => (
       <span
         class="cosmos-star"
@@ -43,7 +43,7 @@ const figures = [
   <span class="cosmos-shoot shoot-b" aria-hidden="true"></span>
   <div class="cosmos-horizon" aria-hidden="true"></div>
 
-  <div class="wrap cosmos-inner">
+  <div class="wrap cosmos-inner" data-parallax="0.05">
     <p class="cosmos-overline">The scale of it</p>
 
     <h2 id="cosmos-title" class="cosmos-line">

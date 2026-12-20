@@ -39,45 +39,64 @@ export function initBook3D(): void {
     const obj = book.querySelector<HTMLElement>('.b3d-obj');
     if (!obj) return;
 
+    /* Inertia: the board does not snap to the pointer — it chases it,
+       easing out as it arrives, and glides home on leave the way a real
+       book settles back on the table. The loop stops itself at rest. */
     let frame = 0;
-    let x = 0;
-    let y = 0;
+    let cx = 0;
+    let cy = 0;
+    let tx = 0;
+    let ty = 0;
 
-    const paint = () => {
-      frame = 0;
-      obj.style.setProperty('--b3d-ry', `${REST_Y - x * REACH_Y}deg`);
-      obj.style.setProperty('--b3d-rx', `${REST_X + y * REACH_X}deg`);
-      book.style.setProperty('--gx', `${22 + (x + 0.5) * 56}%`);
-      book.style.setProperty('--gy', `${6 + (y + 0.5) * 52}%`);
-    };
-
-    const reset = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
+    const clearPose = () => {
       obj.style.removeProperty('--b3d-ry');
       obj.style.removeProperty('--b3d-rx');
       book.style.removeProperty('--gx');
       book.style.removeProperty('--gy');
     };
 
+    const paint = () => {
+      cx += (tx - cx) * 0.16;
+      cy += (ty - cy) * 0.16;
+      if (Math.abs(tx - cx) < 0.0006) cx = tx;
+      if (Math.abs(ty - cy) < 0.0006) cy = ty;
+      obj.style.setProperty('--b3d-ry', `${(REST_Y - cx * REACH_Y).toFixed(2)}deg`);
+      obj.style.setProperty('--b3d-rx', `${(REST_X + cy * REACH_X).toFixed(2)}deg`);
+      book.style.setProperty('--gx', `${(22 + (cx + 0.5) * 56).toFixed(1)}%`);
+      book.style.setProperty('--gy', `${(6 + (cy + 0.5) * 52).toFixed(1)}%`);
+      if (cx !== tx || cy !== ty) {
+        frame = requestAnimationFrame(paint);
+      } else {
+        frame = 0;
+        if (tx === 0 && ty === 0) clearPose();
+      }
+    };
+
+    const aim = (nx: number, ny: number) => {
+      tx = nx;
+      ty = ny;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    const rest = () => aim(0, 0);
+
     if (finePointer) {
       book.addEventListener('pointermove', (event) => {
         const rect = book.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        x = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5));
-        y = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5));
-        if (!frame) frame = requestAnimationFrame(paint);
+        aim(
+          Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5)),
+          Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5)),
+        );
       });
-      book.addEventListener('pointerleave', reset);
+      book.addEventListener('pointerleave', rest);
     }
 
     const link = book.closest('a');
     if (link) {
-      link.addEventListener('focus', () => {
-        obj.style.setProperty('--b3d-ry', `${REST_Y + 6}deg`);
-        obj.style.setProperty('--b3d-rx', `${REST_X + 2}deg`);
-      });
-      link.addEventListener('blur', reset);
+      /* Keyboard focus leans the book in the same way, then lets it rest. */
+      link.addEventListener('focus', () => aim(-0.5, 0.285));
+      link.addEventListener('blur', rest);
     }
   });
 }

@@ -1905,3 +1905,38 @@ test('ZENITH: every page carries its finish — counts, fills, covers, rails', (
   assert.match(reader, /updateTimeLeft/, 'reader estimates time left');
   assert.match(reader, /id="rtime"/, 'reader carries the time-left chip');
 });
+
+test('LIVE: motion answers the hand — spotlight, magnetics, parallax, inertia', () => {
+  const read = (route) => new JSDOM(readFileSync(join(projectRoot, 'dist', route, 'index.html'), 'utf8'));
+  assert.match(stylesheet, /LIVE PASS/);
+  assert.match(stylesheet, /html\.js \.reveal \{[^}]*filter: blur\(6px\)/s, 'reveals pull focus');
+  assert.match(stylesheet, /live-sky-drift/);
+  assert.match(stylesheet, /--mx, 50%\) var\(--my, 50%\)/, 'spotlight follows custom properties');
+  assert.match(stylesheet, /cubic-bezier\(\.3, 1\.35, \.4, 1\)/, 'presses are spring-loaded');
+
+  const live = readFileSync(join(projectRoot, 'src/scripts/live.ts'), 'utf8');
+  assert.match(live, /initSpotlight/);
+  assert.match(live, /initMagnetic/);
+  assert.match(live, /initParallax/);
+  assert.match(live, /initCursorGlow/);
+  assert.match(live, /prefers-reduced-motion/, 'live motion respects stillness');
+  assert.match(live, /pointer: fine/, 'live motion waits for a real pointer');
+
+  const books3d = readFileSync(join(projectRoot, 'src/scripts/books3d.ts'), 'utf8');
+  assert.match(books3d, /Inertia/, 'covers chase the pointer instead of snapping');
+
+  const home = new JSDOM(builtHtml);
+  const hd = home.window.document;
+  assert.equal(hd.querySelectorAll('.hero-motes span').length, 14, 'hero air carries fourteen motes');
+  assert.ok(hd.querySelector('[data-parallax]'), 'home layers carry parallax');
+  assert.ok(hd.querySelector('.cosmos-sky[data-parallax]'), 'cosmos sky drifts against its text');
+  close(home);
+
+  const book = read('books/moons-legacy');
+  assert.ok(book.window.document.querySelector('.book-hero-art[data-parallax]'), 'book art parallaxes');
+  close(book);
+
+  const seriesPage = read('series/raven-ridge');
+  assert.ok(seriesPage.window.document.querySelector('.s-hero-in[data-parallax]'), 'series hero parallaxes');
+  close(seriesPage);
+});
