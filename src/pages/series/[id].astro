@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BookCard from '../../components/BookCard.astro';
+import Cover from '../../components/Cover.astro';
 import FlowBlend from '../../components/FlowBlend.astro';
+import Sky from '../../components/Sky.astro';
 import { series, seriesBooks, site, seriesStructuredData, metaDescription, bookStores, type Series } from '../../data/site';
 import { coverUrl } from '../../data/site';
 
@@ -29,12 +31,16 @@ const heroImg = hero && !hero.img.startsWith('data:') ? coverUrl(hero.img, site.
   jsonld={ld ? [ld] : []}
 >
   <section class="s-hero" style={`--accent:${s.accent}`}>
+    <Sky cls="sky--dim" />
     <div class="hero-meteors" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="s-hero-bg" aria-hidden="true">
       {out.slice(0, 5).map((b, i) => (
-        <img
+        <Cover
+          cls="s-hero-bg-cover"
           src={coverUrl(b.img, base)}
-          alt="" loading="lazy" width="400" height="600" style={`--i:${i}`}
+          title={b.title}
+          w={400} h={600}
+          style={`--i:${i}`}
         />
       ))}
     </div>
@@ -78,7 +84,7 @@ const heroImg = hero && !hero.img.startsWith('data:') ? coverUrl(hero.img, site.
           <li class={b.comingSoon ? 'soon-step' : ''}>
             <span class="s-num">{b.order}</span>
             <div class="s-step">
-              <a class="s-step-cover" href={`${base}/books/${b.slug}/`} tabindex="-1" aria-hidden="true"><img src={coverUrl(b.img, base)} alt="" width="54" height="81" loading="lazy" decoding="async" /></a>
+              <a class="s-step-cover" href={`${base}/books/${b.slug}/`} tabindex="-1" aria-hidden="true"><Cover src={coverUrl(b.img, base)} title={b.title} w={108} h={162} /></a>
               <a href={`${base}/books/${b.slug}/`}><h3>{b.title}</h3></a>
               <p>{b.blurb}</p>
               <div class="s-meta">

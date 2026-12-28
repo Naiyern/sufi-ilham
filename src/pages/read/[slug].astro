@@ -199,6 +199,151 @@ const plate = (i: number) =>
       .rpage { box-shadow: 0 14px 44px rgba(60,45,20,.30), 0 2px 8px rgba(60,45,20,.18); }
       @media (prefers-reduced-motion: reduce) { .rtop { transition: none; } }
       @media print { .rtop, .rprogress, .rpanel, .rhero { display: none !important; } }
+
+      /* ---- ORRERY READER: the reading room's instrument ----
+         The page itself stays a comfortable surface in all three themes.
+         Only the chrome around it becomes the observatory: a dark glass
+         console, a beam for the progress, and a panel that reads like a
+         piece of instrumentation rather than a settings dialog. */
+      :root {
+        --ro-cyan: #74e9ff;
+        --ro-violet: #b79cff;
+        --ro-ink: #dfe9ff;
+        --ro-dim: #8b9bc4;
+        --ro-glass: rgba(8, 12, 24, .82);
+        --ro-line: rgba(116, 233, 255, .22);
+      }
+      .rtop,
+      html[data-rtheme="light"] .rtop,
+      html[data-rtheme="sepia"] .rtop,
+      html[data-rtheme="dark"] .rtop {
+        background:
+          radial-gradient(120% 220% at 12% 50%, rgba(116, 233, 255, .1), transparent 58%),
+          radial-gradient(100% 220% at 88% 50%, rgba(183, 156, 255, .1), transparent 60%),
+          var(--ro-glass);
+        border-bottom: 1px solid var(--ro-line);
+        color: var(--ro-ink);
+        box-shadow: 0 12px 40px -24px rgba(0, 0, 0, .9);
+        -webkit-backdrop-filter: blur(16px) saturate(1.35);
+        backdrop-filter: blur(16px) saturate(1.35);
+      }
+      .rtop .rttl {
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: .74rem;
+        font-weight: 500;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--ro-ink);
+      }
+      .rtop .ricon {
+        border-color: var(--ro-line);
+        color: var(--ro-ink);
+        background: rgba(255, 255, 255, .03);
+        font-family: var(--mono, ui-monospace, monospace);
+        letter-spacing: .08em;
+      }
+      .rtop .ricon.pri { background: linear-gradient(180deg, rgba(116,233,255,.92), rgba(140,200,255,.82)); border-color: transparent; color: #06121c; }
+      .rtop .ricon:hover {
+        border-color: var(--ro-cyan);
+        color: #eaf7ff;
+        box-shadow: 0 0 20px -8px rgba(116, 233, 255, .8);
+      }
+      /* the channel is open: a slow pulse on the reading-room indicator */
+      .rsignal {
+        position: relative;
+        width: 7px; height: 7px; flex: none;
+        border-radius: 50%;
+        background: var(--ro-cyan);
+        box-shadow: 0 0 10px rgba(116, 233, 255, .9);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .rsignal::after {
+          content: '';
+          position: absolute; inset: -4px;
+          border-radius: 50%;
+          border: 1px solid rgba(116, 233, 255, .55);
+          animation: ro-pulse 2.8s ease-out infinite;
+        }
+      }
+      @keyframes ro-pulse {
+        from { transform: scale(.6); opacity: .9; }
+        to { transform: scale(1.5); opacity: 0; }
+      }
+      .rtop .rpageind {
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: .72rem;
+        letter-spacing: .1em;
+        color: var(--ro-dim);
+      }
+      .rtop .rtime,
+      html[data-rtheme="dark"] .rtop .rtime {
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: .64rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--ro-cyan);
+        border-color: var(--ro-line);
+        background: rgba(116, 233, 255, .08);
+      }
+      .rprogress {
+        height: 3px;
+        background: linear-gradient(90deg, var(--ro-cyan), var(--ro-violet));
+        box-shadow: 0 0 14px rgba(116, 233, 255, .6);
+      }
+      .rpanel,
+      html[data-rtheme="light"] .rpanel,
+      html[data-rtheme="sepia"] .rpanel,
+      html[data-rtheme="dark"] .rpanel {
+        background:
+          radial-gradient(120% 200% at 100% 0%, rgba(183, 156, 255, .12), transparent 60%),
+          rgba(8, 12, 24, .93);
+        border-color: var(--ro-line);
+        color: var(--ro-ink);
+        box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(180, 220, 255, .08);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border-radius: 14px;
+      }
+      .rpanel .rrow > span {
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: .62rem;
+        letter-spacing: .2em;
+        color: var(--ro-cyan);
+        opacity: 1;
+      }
+      .rseg button {
+        border-color: var(--ro-line);
+        color: var(--ro-ink);
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: .7rem;
+        letter-spacing: .08em;
+      }
+      .rseg button:hover { border-color: rgba(116, 233, 255, .55); }
+      .rseg button[aria-pressed="true"] {
+        background: linear-gradient(180deg, rgba(116, 233, 255, .92), rgba(140, 200, 255, .82));
+        border-color: transparent;
+        color: #06121c;
+        box-shadow: 0 0 22px -8px rgba(116, 233, 255, .9);
+      }
+      .rjump input[type="range"] { accent-color: var(--ro-cyan); }
+      .rjump input[type="number"] {
+        border-color: var(--ro-line);
+        background: rgba(255, 255, 255, .04);
+        color: var(--ro-ink);
+      }
+      .ricon:focus-visible,
+      .rseg button:focus-visible,
+      .rjump input:focus-visible { outline: 2px solid var(--ro-cyan); outline-offset: 2px; }
+      /* the progress beam and the pulse never move for a reader who asked
+         for stillness */
+      @media (prefers-reduced-motion: reduce) {
+        .rsignal::after { display: none; }
+        .rprogress { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .rtop, .rpanel { border-color: CanvasText; }
+        .rsignal { forced-color-adjust: none; background: CanvasText; }
+      }
     </style>
   </head>
   <body>
@@ -206,6 +351,7 @@ const plate = (i: number) =>
 
     <header class="rtop">
       <a class="ricon" href={backUrl} aria-label="Back to book page">←<span class="lbl"> Back</span></a>
+      <span class="rsignal" aria-hidden="true"></span>
       <span class="rttl" dir={dir}>{book.title}</span>
       {mode === 'pdf' && <span class="rpageind" id="rpageind">—</span>}
       <span class="rtime" id="rtime" hidden></span>

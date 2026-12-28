@@ -1,5 +1,6 @@
 ---
 import { books, published, pageCount, series } from '../data/site';
+import Sky from './Sky.astro';
 
 /* A sky is generated, not photographed: 140 stars placed by a fixed seed, so
    the same constellation is in the HTML on every build and nothing has to be
@@ -46,6 +47,7 @@ const figures = [
 ---
 
 <section class="cosmos" aria-labelledby="cosmos-title" id="cosmos">
+  <Sky cls="sky--dim" />
   <div class="cosmos-sky" data-parallax="-0.03" aria-hidden="true">
     {stars.map((star) => (
       <span

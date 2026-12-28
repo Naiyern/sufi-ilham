@@ -7,6 +7,8 @@ import Cosmos from '../components/Cosmos.astro';
 import Book3D from '../components/Book3D.astro';
 import AnimatedCover from '../components/AnimatedCover.astro';
 import FlowBlend from '../components/FlowBlend.astro';
+import Sky from '../components/Sky.astro';
+import Atlas from '../components/Atlas.astro';
 import { books, published, series, seriesBooks, site, themes, journey, coverUrl, byNewest, newReleases, formatPublished, pageCount, latestPublished, seriesStructuredData, GENRES, GENRE_LABELS } from '../data/site';
 import { publicImageSize } from '../data/image-size';
 import { resolvePortrait } from '../data/portrait';
@@ -72,6 +74,16 @@ const ticker = [
   'Discover books and series',
 ];
 
+/* The telemetry console in the hero. The lines are the catalogue's own
+   facts, so the instrument never says anything the page cannot prove. */
+const consoleLog = [
+  `${published.length} titles indexed · ${pageCount.toLocaleString('en-GB')} pages in print`,
+  `Newest signal: ${newReleases.map((b) => b.title).join(' · ')}`,
+  `${series.length} story worlds · ${published.filter((b) => b.ku).length} on Kindle Unlimited`,
+  `Free to read online: ${published.filter((b) => b.free).map((b) => b.title).join(', ') || '—'}`,
+  `Archive open · ${site.location} · worldwide`,
+];
+
 const jsonld = [
   ...series.map((s) => seriesStructuredData(s, site.url)),
   {
@@ -111,6 +123,7 @@ const jsonld = [
     id="top"
     style={`--cinema-still:url("${base}/images/sufi-ilham-flute.webp")`}
   >
+    <Sky cls="sky--dim" />
     <span class="cinema-light-leak" aria-hidden="true"></span>
     <div class="hero-motes" aria-hidden="true">
       {heroMotes.map((m) => (
@@ -146,6 +159,34 @@ const jsonld = [
             <a class="btn" href={`${base}/discover/`}>Find your next read</a>
           </div>
           <p class="hero-location"><span class="label">Based in</span> {site.location}<span aria-hidden="true"> · </span>Available worldwide</p>
+
+          <!-- the instrument: live facts about the archive, read from the
+               catalogue itself. It is an ornament — every number on it is
+               also stated in the copy below. -->
+          <div
+            class="console"
+            data-console
+            data-log={JSON.stringify(consoleLog)}
+            aria-hidden="true"
+          >
+            <div class="console-head">
+              <span class="console-dot"></span>
+              <span>Live telemetry</span>
+              <span class="console-state" data-console-state>Linked</span>
+            </div>
+            <dl class="console-grid">
+              <div><dt>Author time</dt><dd data-console-time>--:--</dd></div>
+              <div><dt>Archive</dt><dd>{published.length} titles</dd></div>
+              <div><dt>In print</dt><dd>{pageCount.toLocaleString('en-GB')} pp</dd></div>
+              <div><dt>Your store</dt><dd data-console-store>Global</dd></div>
+              <div><dt>Depth</dt><dd data-console-depth>000%</dd></div>
+            </dl>
+            <div class="console-wave">
+              {Array.from({ length: 36 }, (_, i) => <i style={`--i:${i}`}></i>)}
+            </div>
+            <p class="console-log" data-console-log></p>
+          </div>
+
           <nav class="scene-nav reveal" aria-label="Explore the archive chapters">
             <a href="#new"><span class="scene-index" aria-hidden="true">01</span><span class="scene-title">Latest releases</span></a>
             <a href="#index"><span class="scene-index" aria-hidden="true">02</span><span class="scene-title">The archive</span></a>
@@ -157,6 +198,7 @@ const jsonld = [
         <div class="hero-visual">
           <span class="orbit-ring" aria-hidden="true"><span class="orbit-spin"><i></i></span></span>
           <figure class="hero-portrait" data-parallax="0.045">
+            <span class="hero-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <div class="hero-image-wrap">
               <img
                 src={`${base}/${portrait.rel}?v=${portrait.version}`}
@@ -205,6 +247,10 @@ const jsonld = [
 
   <!-- ================= THE OVERTURE ================= -->
   <Cosmos />
+
+  <!-- ================= THE ATLAS — the catalogue as a sky ================= -->
+  <Atlas />
+
   <FlowBlend to="paper" shelf />
 
   <!-- ================= YOUR SHELF (this browser only) ================= -->
@@ -292,6 +338,7 @@ const jsonld = [
 
   <!-- ================= NEW RELEASES (dated, not hardcoded) ================= -->
   <section id="new" class="cinema-reel" style={`--reel-still:url("${releaseBackdrop}")`}>
+    <Sky cls="sky--dim" />
     <div class="wrap">
       <div class="folio reveal">
         <h2>New releases</h2>
@@ -389,9 +436,12 @@ const jsonld = [
               <span class="spread-num">{String(i + 1).padStart(2, '0')}</span>
               <div class="spread-fan">
                 {list.slice(0, 4).map((b, j) => (
-                  <img
+                  <Cover
+                    cls="spread-fan-cover"
                     src={coverUrl(b.img, base)}
-                    alt="" loading="lazy" width="400" height="600" style={`--i:${j}`}
+                    title={b.title}
+                    w={400} h={600}
+                    style={`--i:${j}`}
                   />
                 ))}
               </div>
@@ -423,6 +473,7 @@ const jsonld = [
 
   <!-- ================= ESSAY / AUTHOR ================= -->
   <section id="essay" class="spread author-chapter">
+    <Sky cls="sky--dim" />
     <div class="wrap">
       <div class="folio reveal">
         <h2>The author</h2>

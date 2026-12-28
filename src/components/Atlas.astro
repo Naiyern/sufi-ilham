@@ -1,0 +1,204 @@
+---
+/**
+ * Atlas — the whole catalogue drawn as one navigable sky.
+ *
+ * Every title in the catalogue is a star. The standalone works burn in
+ * the core; each series is its own constellation on an outer orbit,
+ * graded with the series' real accent colour. A star's size is the
+ * length of the book, so the long ones are visibly heavier.
+ *
+ * The layout is computed here, at build time, from a fixed spiral, so
+ * the map is identical on every build and needs no script to exist.
+ * The links are real links: with JavaScript off the map still works,
+ * it simply does not narrate what you point at.
+ */
+import { books, series, seriesBooks, type Book } from '../data/site';
+import Sky from './Sky.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const GOLDEN = 2.399963229728653;
+const short = (value: string, max = 34) =>
+  value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
+
+/** A constellation is labelled short: the full name lives in the legend. */
+const clusterLabel = (name: string) =>
+  name
+    .split('·')[0]
+    .replace(/^The\s+/, '')
+    .replace(/\s+(Series|Trilogy|Pack)$/, '')
+    .trim();
+
+type Group = {
+  id: string;
+  name: string;
+  label: string;
+  accent: string;
+  books: Book[];
+};
+
+const groups: Group[] = [
+  { id: 'standalone', name: 'Standalone works', label: 'Core', accent: '#8fb4ff', books: books.filter((b) => !b.series) },
+  ...series.map((s) => ({
+    id: s.id,
+    name: s.name,
+    label: clusterLabel(s.name),
+    accent: s.accent,
+    books: seriesBooks(s.id),
+  })),
+];
+
+/** A star's size is the length of the book it stands for. */
+const starSize = (book: Book) => {
+  const pages = book.pages ?? 180;
+  return Math.round((5 + Math.min(11, pages / 55)) * 10) / 10;
+};
+
+const yearOf = (book: Book) => (book.published ? book.published.slice(0, 4) : '');
+
+type Node = {
+  book: Book;
+  x: number;
+  y: number;
+  size: number;
+  accent: string;
+  group: Group;
+  i: number;
+};
+
+const nodes: Node[] = [];
+const wires: { x1: number; y1: number; x2: number; y2: number }[] = [];
+const clusters: { x: number; y: number; name: string; accent: string }[] = [];
+
+/* The core: the standalone works spiral out from the centre. */
+{
+  const group = groups[0];
+  group.books.forEach((book, index) => {
+    const angle = index * GOLDEN;
+    const radius = 2.5 * Math.sqrt(index);
+    const x = 50 + Math.cos(angle) * radius;
+    const y = 48 + Math.sin(angle) * radius * 0.92;
+    nodes.push({ book, x, y, size: starSize(book), accent: group.accent, group, i: index });
+    if (index > 0) {
+      const prev = nodes[index - 1];
+      wires.push({ x1: prev.x, y1: prev.y, x2: x, y2: y });
+    }
+  });
+  /* The core is labelled just below its own spiral, so the badge never
+     lands on a star. */
+  clusters.push({ x: 50, y: 62, name: group.label, accent: group.accent });
+}
+
+/* The outer orbits: one constellation per series. */
+const orbit: { x: number; y: number }[] = [];
+groups.slice(1).forEach((group, index) => {
+  const angle = (-90 + index * (360 / (groups.length - 1))) * (Math.PI / 180);
+  const cx = 50 + Math.cos(angle) * 33;
+  const cy = 46 + Math.sin(angle) * 27;
+  orbit.push({ x: cx, y: cy });
+  /* The badge rides clear of its own constellation — just outside the
+     cluster's outermost star — so it never buries a title. */
+  const reach = 2.4 * Math.sqrt(Math.max(0, group.books.length - 1)) + 3.6;
+  clusters.push({
+    x: cx + Math.cos(angle) * reach,
+    y: cy + Math.sin(angle) * reach,
+    name: group.label,
+    accent: group.accent,
+  });
+
+  group.books.forEach((book, j) => {
+    const a = j * GOLDEN + index * 0.7;
+    const r = 2.4 * Math.sqrt(j);
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    const node: Node = { book, x, y, size: starSize(book), accent: group.accent, group, i: nodes.length };
+    nodes.push(node);
+    if (j > 0) {
+      const prev = nodes[nodes.length - 2];
+      wires.push({ x1: prev.x, y1: prev.y, x2: x, y2: y });
+    }
+  });
+});
+
+/* the orbit itself, drawn as a faint ellipse */
+const orbitPath = orbit
+  .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
+  .join(' ') + ' Z';
+
+const total = books.length;
+---
+
+<section class="atlas" id="atlas" aria-labelledby="atlas-title">
+  <Sky cls="sky--dim" />
+  <div class="wrap">
+    <div class="atlas-head reveal">
+      <div>
+        <span class="label mark">The atlas · {total} titles</span>
+        <h2 id="atlas-title">The catalogue,<br /><em>as a sky.</em></h2>
+      </div>
+      <p>
+        Every book is a star here. The long ones burn brightest; each series holds its own
+        constellation; the standalone works sit at the core. Point at any star to read it —
+        or open it.
+      </p>
+    </div>
+
+    <div class="atlas-map">
+      <div class="atlas-field" data-atlas>
+        <svg class="atlas-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="is-orbit" d={orbitPath} fill="none" />
+          {wires.map((wire) => (
+            <line x1={wire.x1.toFixed(2)} y1={wire.y1.toFixed(2)} x2={wire.x2.toFixed(2)} y2={wire.y2.toFixed(2)} />
+          ))}
+        </svg>
+
+        {clusters.map((cluster) => (
+          <span
+            class="atlas-cluster"
+            style={`--cx:${cluster.x}%;--cy:${cluster.y}%;--node:${cluster.accent}`}
+            aria-hidden="true"
+          >{cluster.name}</span>
+        ))}
+
+        {nodes.map((node) => (
+          <a
+            class="atlas-node"
+            href={`${base}/books/${node.book.slug}/`}
+            style={`--x:${node.x.toFixed(2)}%;--y:${node.y.toFixed(2)}%;--size:${node.size}px;--node:${node.accent};--i:${node.i}`}
+            data-atlas-node
+            data-title={node.book.altTitle || node.book.title}
+            data-group={node.group.name}
+            data-meta={[
+              node.book.kicker,
+              yearOf(node.book),
+              node.book.pages ? `${node.book.pages} pp` : '',
+              node.book.ku ? 'KU' : '',
+              node.book.comingSoon ? 'Forthcoming' : '',
+            ].filter(Boolean).join(' · ')}
+            aria-label={`${node.book.altTitle || node.book.title} — ${node.group.name}${node.book.kicker ? `, ${node.book.kicker}` : ''}`}
+          >
+            <span class="atlas-star" aria-hidden="true"></span>
+            <span class="atlas-tag" aria-hidden="true">{short(node.book.altTitle || node.book.title, 26)}</span>
+          </a>
+        ))}
+      </div>
+
+      {/* The readout lives beside the map, not inside it, so on a phone it
+          can sit below the sky instead of covering a constellation. */}
+      <div class="atlas-readout is-idle" data-atlas-readout aria-hidden="true">
+        <span class="atlas-readout-kicker" data-atlas-kicker>Live map</span>
+        <b data-atlas-title>Forty books, one sky</b>
+        <span data-atlas-meta>Point at a star to read it</span>
+      </div>
+    </div>
+
+    <ul class="atlas-legend">
+      {groups.map((group) => (
+        <li style={`--node:${group.accent}`} title={group.name}>
+          <i aria-hidden="true"></i>
+          {group.label} <span aria-hidden="true">·</span> {group.books.length}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

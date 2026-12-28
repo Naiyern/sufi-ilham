@@ -13,6 +13,10 @@ import { initFlow } from './flow';
 import { initSeam, initPortraitLook } from './author';
 import { initWelcome } from './welcome';
 import { initLive } from './live';
+import { initSky } from './sky';
+import { initAtlas } from './atlas';
+import { initSignal } from './signal';
+import { initMedia } from './media';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T | null;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) =>
@@ -108,6 +112,14 @@ initQuoteScene();
 /* ---------- marketplaces ---------- */
 // Promote the visitor's own Amazon store everywhere a buy link appears.
 initMarkets();
+
+/* ---------- images that fail, fail quietly ---------- */
+initMedia();
+
+/* ---------- the living sky, the atlas and the telemetry ---------- */
+initSky();
+initAtlas();
+initSignal();
 
 /* ---------- the reading room's wall ---------- */
 // One line on the page, a different one on every visit, and a slow turn while
@@ -291,6 +303,17 @@ const openModal = (b: Book, slug: string, trigger?: HTMLElement | null) => {
   if (!modal) return;
   lastFocus = trigger ?? document.activeElement as HTMLElement;
   const img = $<HTMLImageElement>('#mImg')!;
+  /* The cover may not arrive: the plate underneath carries the title, so the
+     sheet never shows a torn frame. */
+  const cover = $<HTMLElement>('#mCover');
+  const initials = (b.altTitle || b.title).replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean)
+    .slice(0, 2).map((x: string) => x[0].toUpperCase()).join('');
+  const initEl = $('#mInitials');
+  if (initEl) initEl.textContent = initials;
+  const initTitle = $('#mInitialsTitle');
+  if (initTitle) initTitle.textContent = b.title;
+  cover?.classList.remove('failed');
+  img.classList.remove('is-broken');
   img.src = b.img;
   img.alt = `${b.altTitle || b.title} cover`;
   /* the sheet shows the same object as the shelf: same bulk, same spine */

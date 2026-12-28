@@ -1,6 +1,7 @@
 ---
 import { site, series, books, published, byNewest, MARKETS } from '../data/site';
 import QuoteStage from './QuoteStage.astro';
+import Sky from './Sky.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const latest = byNewest.slice(0, 6);
 /* One marketplace link per store, each pointing at the newest title that is
@@ -12,6 +13,7 @@ const marketLinks = MARKETS.map((market) => {
 ---
 
 <footer class="colophon" data-flow-label="Colophon">
+  <Sky cls="sky--dim" />
   <div class="wrap">
     <div class="colophon-head">
       <div class="colophon-signature">
@@ -28,6 +30,19 @@ const marketLinks = MARKETS.map((market) => {
     </div>
 
     <QuoteStage variant="quiet" />
+
+    <!-- the closing instrument: the channel is live, the store is known -->
+    <div class="colophon-transmission" aria-hidden="true">
+      <div class="colophon-transmission-head">
+        <span class="console-dot"></span>
+        <span>Channel open</span>
+        <span class="colophon-transmission-state">Sufi Ilham archive · {published.length} titles</span>
+      </div>
+      <div class="console-wave">
+        {Array.from({ length: 40 }, (_, i) => <i style={`--i:${i}`}></i>)}
+      </div>
+      <p class="console-log">▸ {books.length - published.length} titles still in orbit · {site.location} · every message answered by hand</p>
+    </div>
 
     <div class="colophon-grid">
       <div class="colo">

@@ -325,13 +325,20 @@ body.menu-open::before {
    tallest one's height. A fixed 2:3 frame + object-fit keeps mixed-ratio
    covers (Amazon 1:1.6, inline SVG 2:3) uniform without distorting any. */
 .spread-fan { display: flex; align-items: flex-start; margin-top: 1.6rem; }
-.spread-fan img {
-  width: 30%; aspect-ratio: 2 / 3; object-fit: cover;
+/* the fanned covers carry their own plate, so a failed cover still shows a book */
+.spread-fan .cv {
+  width: 30%; aspect-ratio: 2 / 3; flex: none;
   border: 1px solid var(--rule); margin-right: -12%;
   transition: transform .5s var(--ease);
   box-shadow: 0 16px 34px -18px rgba(0,0,0,.5);
 }
-.spread-fan img:hover { transform: translateY(-10px); z-index: 2; }
+.spread-fan .cv:hover { transform: translateY(-10px); z-index: 2; }
+.spread-fan .cv .cv-ph { padding: .5rem; gap: .3rem; }
+.spread-fan .cv .cv-ph b { font-size: 1.1rem; }
+.spread-fan .cv .cv-ph i { font-size: .44rem; }
+/* the fan overlaps every cover by 12% of the row, so a plate's words have
+   to live in the slice of cover that is actually on show */
+.spread-fan .cv:not(:last-child) .cv-ph { padding-right: 40%; }
 .ord { list-style: none; margin: 1.6rem 0 0; padding: 0; }
 .ord li { display: flex; gap: .9rem; align-items: baseline; padding: .55rem 0; border-bottom: 1px solid var(--rule); font-size: .95rem; }
 .ord li b { font-family: var(--mono); font-size: .68rem; color: var(--mark); }
@@ -516,10 +523,11 @@ body.menu-open::before {
   transform: translateY(18px); transition: transform .42s var(--ease);
 }
 .modal.open .modal-in { transform: none; }
-.modal-in img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 1px solid var(--rule); background: var(--paper-3); }
+.modal-in img { width: 100%; height: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--paper-3); }
 /* the sheet shows the same object as the shelf did, not a flat picture of it */
 .modal .b3d { --b3d-ry: 19deg; --b3d-rx: -5deg; max-width: 100%; }
 .modal .b3d-front > img { border: 0; aspect-ratio: 2 / 3; max-width: none; }
+.modal .b3d-front > .cv { border: 0; aspect-ratio: 2 / 3; max-width: none; height: 100%; }
 .modal-status { margin: 0 0 .65rem; color: var(--mark); font: .62rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .modal h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
 .modal-alt { margin: -.5rem 0 .6rem; color: var(--ink-3); font: italic 1rem/1.4 var(--display); }
@@ -592,7 +600,7 @@ kbd { font: inherit; font-size: .6rem; padding: .1rem .34rem; border: 1px solid 
   -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent 75%);
   mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent 75%);
 }
-.s-hero-bg img {
+.s-hero-bg .cv {
   flex: none; width: 190px; aspect-ratio: 2 / 3; object-fit: cover;
   transform: rotate(calc((var(--i) - 2) * 5deg)) translateY(calc(var(--i) * 12px));
 }
@@ -783,7 +791,7 @@ body { font-size: clamp(16px, 1.15vw + 0.6rem, 18px); }
   .spread-grid { grid-template-columns: 1fr; gap: 2rem; }
   .spread-num { font-size: clamp(4rem, 18vw, 8rem); }
   .spread-fan { max-width: 420px; }
-  .spread-fan img { width: 28%; }
+  .spread-fan .cv { width: 28%; }
   .colophon-grid { grid-template-columns: 1fr 1fr; gap: 2rem 1.6rem; }
   .bp-grid { grid-template-columns: 1fr; gap: 2rem; }
   .bp-grid > div:first-child { position: static; display: grid; justify-items: start; }
@@ -853,7 +861,7 @@ body { font-size: clamp(16px, 1.15vw + 0.6rem, 18px); }
   .spine { flex: 0 0 156px; }
   /* the object sets its own height; a fixed ratio here would crop it */
   .spread-fan { margin-top: 1.2rem; max-width: 360px; }
-  .spread-fan img { width: 30%; }
+  .spread-fan .cv { width: 30%; }
   .colophon-head { grid-template-columns: 1fr; gap: 1.5rem; }
   .colophon-wordmark { font-size: clamp(3.8rem, 15vw, 6rem); }
   .colophon-grid { grid-template-columns: 1fr; gap: 2rem; }
@@ -931,7 +939,7 @@ body { font-size: clamp(16px, 1.15vw + 0.6rem, 18px); }
   .author-main img { filter: grayscale(0) contrast(1); }
   .spine:hover .spine-img img { transform: none; }
   .spine-img::after { display: none; }
-  .spread-fan img:hover { transform: none; }
+  .spread-fan .cv:hover { transform: none; }
   .rowlink:hover { padding-left: 0; background: transparent; }
 
   /* WCAG 2.5.8: a thumb needs 24×24 CSS px of hit area. These are text links
@@ -2194,12 +2202,12 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
 .series-spread .spread-num {
   -webkit-text-stroke-color: color-mix(in srgb, var(--accent) 52%, transparent);
 }
-.series-spread .spread-fan img {
+.series-spread .spread-fan .cv {
   transform: rotate(calc((var(--i) - 1.5) * 4deg)) translateY(calc(var(--i) * 9px));
   transform-origin: 50% 85%;
   box-shadow: 0 28px 62px rgba(0, 0, 0, .42);
 }
-.series-spread .spread-fan img:hover { transform: translateY(-12px) rotate(0) scale(1.035); }
+.series-spread .spread-fan .cv:hover { transform: translateY(-12px) rotate(0) scale(1.035); }
 .series-spread .label.mark { color: var(--accent); }
 .series-spread .pull { color: var(--fg); border-left-color: var(--accent); }
 .series-spread .ord { border-top: 1px solid var(--rule-2); }
@@ -2215,8 +2223,8 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
   .series-spread .spread-grid { min-height: 0; align-items: start; }
 }
 @media (hover: none), (pointer: coarse) {
-  .series-spread .spread-fan img { transform: none; }
-  .series-spread .spread-fan img:hover { transform: none; }
+  .series-spread .spread-fan .cv { transform: none; }
+  .series-spread .spread-fan .cv:hover { transform: none; }
 }
 
 /* The author chapter is a documentary portrait sequence; keep its copy bright. */
@@ -2541,8 +2549,8 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
   .contact-sheet .spine:hover,
   .archive-chapter .book-tile:hover,
   .colophon-wordmark:hover { transform: none; }
-  .series-spread .spread-fan img,
-  .series-spread .spread-fan img:hover { transform: none; }
+  .series-spread .spread-fan .cv,
+  .series-spread .spread-fan .cv:hover { transform: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 @media (max-width: 640px) {
@@ -2671,7 +2679,7 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
 
 /* Series route: make the cover fan a little more present and the reading order legible. */
 .s-hero-bg { opacity: .2; filter: saturate(.74) contrast(1.08) blur(1px); }
-.s-hero-bg img {
+.s-hero-bg .cv {
   border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   box-shadow: 0 24px 56px rgba(0, 0, 0, .34);
 }
@@ -2739,7 +2747,7 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 76%, transparent 100%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 76%, transparent 100%);
   }
-  .s-hero-bg img {
+  .s-hero-bg .cv {
     flex: 0 0 auto;
     width: clamp(96px, 29vw, 148px);
     margin-inline: -.55rem;
@@ -2754,11 +2762,11 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
   .s-hero-in { padding-bottom: 1.4rem; }
 
   /* On touch, keep the hand-composed cover fan as a still rather than flattening it. */
-  .series-spread .spread-fan img {
+  .series-spread .spread-fan .cv {
     transform: rotate(calc((var(--i) - 1.5) * 3deg)) translateY(calc(var(--i) * 5px));
     box-shadow: 0 18px 42px rgba(0, 0, 0, .42);
   }
-  .series-spread .spread-fan img:hover {
+  .series-spread .spread-fan .cv:hover {
     transform: rotate(calc((var(--i) - 1.5) * 3deg)) translateY(calc(var(--i) * 5px));
   }
 
@@ -2775,15 +2783,15 @@ body.legal-page .mast .seek:hover { border-color: var(--mark-2); }
 
 @media (max-width: 420px) {
   .s-hero-bg { height: clamp(180px, 48vw, 225px); }
-  .s-hero-bg img { width: clamp(88px, 29vw, 118px); margin-inline: -.48rem; }
+  .s-hero-bg .cv { width: clamp(88px, 29vw, 118px); margin-inline: -.48rem; }
   .hero-visual { padding-inline: .35rem; }
   .hero-note { width: min(94%, 360px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .series-spread .spread-fan img,
-  .series-spread .spread-fan img:hover,
-  .s-hero-bg img { transform: none; }
+  .series-spread .spread-fan .cv,
+  .series-spread .spread-fan .cv:hover,
+  .s-hero-bg .cv { transform: none; }
 }
 
 /* Reader's guide: a calm, cover-led route into a large archive. */
@@ -5712,7 +5720,7 @@ html:has(body.welcome-open) { background: #12100d; scrollbar-color: #8a7346 #121
     radial-gradient(ellipse at 16% 50%, color-mix(in srgb, var(--accent) 27%, transparent), transparent 54%),
     linear-gradient(120deg, rgba(255, 255, 255, .03), transparent 46%);
 }
-.series-spread .spread-fan img:hover {
+.series-spread .spread-fan .cv:hover {
   box-shadow: 0 36px 74px -16px color-mix(in srgb, var(--accent) 55%, transparent), 0 28px 62px rgba(0, 0, 0, .42);
 }
 
@@ -6314,7 +6322,7 @@ section[id], div[id], article[id], .path-card { scroll-margin-top: 104px; }
 
 /* ---- 7. series spreads: the fan answers the gate opening ---- */
 @media (hover: hover) and (min-width: 861px) and (prefers-reduced-motion: no-preference) {
-  .series-spread:hover .spread-fan img {
+  .series-spread:hover .spread-fan .cv {
     transform: rotate(calc((var(--i) - 1.5) * 7deg)) translateY(calc(var(--i) * 4px));
   }
 }
@@ -6441,7 +6449,7 @@ section[id], div[id], article[id], .path-card { scroll-margin-top: 104px; }
 
 /* ---- 12. series pages: covers in the track, a rail that fills ---- */
 @media (prefers-reduced-motion: no-preference) {
-  .s-hero-bg img { animation: zenith-rise .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
+  .s-hero-bg .cv { animation: zenith-rise .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
 }
 @keyframes zenith-rise { from { opacity: 0; transform: translateY(26px); } }
 .s-progress {
@@ -6603,19 +6611,19 @@ section[id], div[id], article[id], .path-card { scroll-margin-top: 104px; }
   .release:hover, .annal:hover, .threads-chapter .col:hover,
   #order .s-step:hover, .not-found-books a:hover,
   .book-order-links a:hover, .chap-list a:hover,
-  .series-spread:hover .spread-fan img { transform: none; }
+  .series-spread:hover .spread-fan .cv { transform: none; }
   #order .s-step:hover .s-step-cover { transform: none; }
   .ord li:hover { padding-left: 0; }
   .cmdk-row:hover, .cmdk-row.on { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-image-wrap, .cosmos-shoot, .seam-knob, .not-found-number b,
-  .not-found-number::after, .quote-glyph, .s-hero-bg img,
+  .not-found-number::after, .quote-glyph, .s-hero-bg .cv,
   .book-series-progress b, .s-progress b { animation: none !important; }
   .btn.solid::before, .cosmos-shoot { display: none; }
   .annals::after, .s-track::before { transform: none !important; animation: none !important; }
   .release, .annal, .threads-chapter .col, .ord li, .seek, .mast,
-  .book-tile .cv img, .spread-fan img, .path-book .cv, .s-step-cover,
+  .book-tile .cv img, .spread-fan .cv, .path-book .cv, .s-step-cover,
   .book-order-links a, .chap-list a, .cmdk-row { transition: none !important; }
 }
 @media (forced-colors: active) {

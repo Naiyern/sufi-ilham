@@ -1,12 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import FlowBlend from '../components/FlowBlend.astro';
+import Sky from '../components/Sky.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Base title="Terms of Use — Sufi Ilham" description="The ground rules for using this website and the copyrighted work it presents.">
   <div class="legal-page">
     <header class="legal-hero">
+      <Sky cls="sky--dim" />
       <div class="wrap">
         <p class="sec-tag">Legal · Terms</p>
         <h1>Terms of <em>Use</em></h1>
