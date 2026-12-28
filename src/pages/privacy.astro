@@ -1,12 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import FlowBlend from '../components/FlowBlend.astro';
+import Sky from '../components/Sky.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Base title="Privacy Policy — Sufi Ilham" description="How this website handles your information — plain language, no legal fog.">
   <div class="legal-page">
     <header class="legal-hero">
+      <Sky cls="sky--dim" />
       <div class="wrap">
         <p class="sec-tag">Legal · Privacy</p>
         <h1>Privacy <em>Policy</em></h1>

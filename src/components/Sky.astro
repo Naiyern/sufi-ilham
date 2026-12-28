@@ -1,0 +1,14 @@
+---
+/**
+ * Sky — a living canvas behind a night scene.
+ *
+ * The drawing itself lives in src/scripts/sky.ts; this component only
+ * places the canvas and keeps it out of the accessibility tree.
+ */
+interface Props {
+  /** Extra classes, e.g. to dim it behind busy copy. */
+  cls?: string;
+}
+const { cls = '' } = Astro.props;
+---
+<canvas class={`sky ${cls}`.trim()} data-sky aria-hidden="true"></canvas>

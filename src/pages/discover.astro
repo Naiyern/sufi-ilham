@@ -3,12 +3,14 @@ import Base from '../layouts/Base.astro';
 import Cover from '../components/Cover.astro';
 import Book3D from '../components/Book3D.astro';
 import FlowBlend from '../components/FlowBlend.astro';
+import Sky from '../components/Sky.astro';
 import { bookBySlug, coverUrl, published, series } from '../data/site';
 import { readingPaths } from '../data/reading-paths';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title="Find your next read — Sufi Ilham" description="Find your way into the books of Sufi Ilham. Explore reading paths for curious minds, love stories, imaginary worlds and real life.">
   <section class="discover-hero">
+    <Sky cls="sky--dim" />
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap discover-hero-grid">
       <div>

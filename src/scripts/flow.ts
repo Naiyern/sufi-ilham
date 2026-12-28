@@ -20,7 +20,7 @@ const INK_SCENES = [
   '.editorial-hero', '.cosmos', '.cinema-reel', '.series-spread',
   '.author-chapter', '.closing-quote', '.book-hero', '.s-hero',
   '.discover-hero', '.correspondence-chapter', '.legal-hero',
-  '.not-found', '.colophon',
+  '.not-found', '.colophon', '.atlas',
 ].join(',');
 
 /* Rust needs its own interface tone: muted paper and ink colours both lose

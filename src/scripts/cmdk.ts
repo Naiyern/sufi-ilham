@@ -49,6 +49,14 @@ export function initCmdk() {
         img.src = item.img;
         img.alt = '';
         img.loading = 'lazy';
+        /* A cover that will not load becomes the same lettered tile the
+           pages without a cover use, so a row is never a broken frame. */
+        img.addEventListener('error', () => {
+          const dot = document.createElement('span');
+          dot.className = 'cmdk-dot';
+          dot.textContent = item.t.trim().charAt(0).toUpperCase() || item.k.charAt(0);
+          img.replaceWith(dot);
+        }, { once: true });
         row.append(img);
       } else {
         const dot = document.createElement('span');
